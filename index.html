@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P3 · Grandes Animais</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EDEBE6;--dk:#26332E;--pri:#BA7021;--yel:#EBAB36;--oli:#757D2B;--win:#821C28;--card:#F7F5F0;--ans:#26332E;--muted:#8a8a82;--bdr:#D8D5CE;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;background:var(--bg);color:var(--dk);font-family:'DM Sans',sans-serif;overflow:hidden;}
+.shell{display:flex;flex-direction:column;height:100vh;}
+.tnav{flex-shrink:0;background:var(--dk);padding:10px 14px 0;overflow-x:auto;white-space:nowrap;}
+.tnav::-webkit-scrollbar{height:0;}
+.tnav-t{font-size:11px;color:#7a9a8a;margin-bottom:8px;}
+.ttabs{display:inline-flex;gap:3px;}
+.ttab{padding:7px 13px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:#5a7a6a;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;border-radius:6px 6px 0 0;}
+.ttab.active{color:var(--yel);border-bottom-color:var(--yel);background:rgba(235,171,54,.08);}
+.ttab:hover:not(.active){color:#b0c8b8;}
+.sw{flex-shrink:0;background:var(--bg);border-bottom:1px solid var(--bdr);padding:0 14px;}
+.stabs{display:flex;}
+.stab{padding:9px 16px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;}
+.stab.active{color:var(--dk);border-bottom-color:var(--dk);}
+.tv{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.tv.active{display:flex;}
+.sv{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.sv.active{display:flex;}
+.crow{flex-shrink:0;display:flex;gap:7px;padding:10px 14px 5px;justify-content:center;}
+.pill{display:flex;flex-direction:column;align-items:center;background:var(--card);border-radius:99px;padding:7px 14px;min-width:60px;border:1px solid var(--bdr);}
+.pill .v{font-size:18px;font-weight:600;line-height:1;color:var(--dk);}
+.pill .v.g{color:var(--oli);}
+.pill .v.r{color:var(--win);}
+.pill .l{font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px;}
+.pb{flex-shrink:0;height:3px;background:var(--bdr);}
+.pbf{height:100%;background:var(--dk);transition:width .4s;}
+.pl{flex-shrink:0;display:flex;justify-content:space-between;padding:4px 16px 2px;font-size:11px;color:var(--muted);font-weight:500;}
+.qplay{display:flex;flex-direction:column;flex:1;overflow-y:auto;padding:0 14px 18px;}
+.qcard{background:var(--card);border-radius:16px;border:1.5px solid var(--bdr);padding:20px 16px 16px;margin-bottom:11px;animation:up .25s ease;}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.qey{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--pri);font-weight:600;margin-bottom:7px;}
+.qtxt{font-family:'DM Serif Display',serif;font-size:16px;line-height:1.45;color:var(--dk);margin-bottom:16px;}
+.opts{display:flex;flex-direction:column;gap:7px;}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border:1.5px solid var(--bdr);border-radius:10px;background:transparent;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;font-size:13px;line-height:1.5;color:var(--dk);transition:all .15s;width:100%;}
+.opt:hover:not(:disabled){border-color:#aaa;background:#f0ede8;}
+.bdg{min-width:22px;height:22px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--muted);flex-shrink:0;border:1.5px solid var(--bdr);}
+.opt.correct{border-color:var(--oli);background:#eef2df;}
+.opt.correct .bdg{background:var(--oli);color:#fff;border-color:var(--oli);}
+.opt.wrong{border-color:var(--win);background:#f7eaea;}
+.opt.wrong .bdg{background:var(--win);color:#fff;border-color:var(--win);}
+.opt:disabled{cursor:default;}
+.fb{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12.5px;line-height:1.65;display:none;}
+.fb.ok{background:#eef2df;border-left:3px solid var(--oli);color:#3a470f;}
+.fb.nok{background:#f7eaea;border-left:3px solid var(--win);color:#5a1520;}
+.fb strong{font-weight:600;}
+.qnav{flex-shrink:0;display:flex;gap:7px;}
+.fplay{display:flex;flex-direction:column;flex:1;overflow:hidden;padding:7px 14px 11px;}
+.fflip{flex:1;perspective:1200px;cursor:pointer;position:relative;min-height:0;}
+.finn{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);}
+.fflip.flipped .finn{transform:rotateY(180deg);}
+.fface{position:absolute;top:0;left:0;right:0;bottom:0;border-radius:16px;backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;padding:24px 20px;}
+.ffront{background:var(--card);border:1.5px solid var(--bdr);}
+.fback{background:var(--ans);transform:rotateY(180deg);}
+.flbl{font-size:9px;letter-spacing:.15em;text-transform:uppercase;font-weight:600;margin-bottom:10px;}
+.ffront .flbl{color:var(--pri);}
+.fback .flbl{color:var(--yel);}
+.fq{font-family:'DM Serif Display',serif;font-size:clamp(16px,4vw,21px);line-height:1.45;color:var(--dk);}
+.fa{font-size:clamp(13px,3vw,15px);line-height:1.75;color:#c8d8cc;}
+.fa strong{color:var(--yel);font-weight:600;}
+.thint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap;}
+.wpill{display:inline-block;background:var(--yel);color:var(--dk);font-size:9px;font-weight:700;padding:2px 9px;border-radius:99px;margin-bottom:8px;}
+.tpill{display:inline-block;background:rgba(186,112,33,.12);color:var(--pri);font-size:9px;font-weight:600;padding:2px 9px;border-radius:99px;margin-bottom:5px;}
+.fknow{flex-shrink:0;display:none;gap:7px;padding:7px 0 0;}
+.fknow .btn{flex:1;text-align:center;padding:13px;font-size:13px;font-weight:600;border-radius:99px;}
+.fctrl{flex-shrink:0;display:flex;gap:6px;padding:6px 0 0;}
+.fctrl .btn{flex:1;text-align:center;font-size:12px;padding:9px;}
+.fctrl2{flex-shrink:0;display:flex;gap:6px;padding:5px 0 0;}
+.fctrl2 .btn{flex:1;text-align:center;font-size:11px;padding:8px;}
+.btn{padding:9px 16px;border-radius:99px;border:1.5px solid var(--bdr);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;background:var(--card);color:var(--dk);}
+.btn:hover:not(:disabled){border-color:#999;}
+.btn-dk{background:var(--dk);color:#fff;border-color:var(--dk);}
+.btn-dk:hover:not(:disabled){background:#3a4a42;}
+.btn-oli{background:var(--oli);color:#fff;border-color:var(--oli);}
+.btn-win{background:var(--win);color:#fff;border-color:var(--win);}
+.btn-f{flex:1;}
+.btn:disabled{opacity:.35;cursor:default;}
+.btn-rt{color:var(--win);background:var(--card);border-color:var(--bdr);}
+.btn-rt:hover{border-color:var(--win);}
+.scv{display:flex;flex-direction:column;align-items:center;overflow-y:auto;padding:22px 18px 50px;flex:1;}
+.sring{width:84px;height:84px;border-radius:50%;background:var(--dk);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0;}
+.sring .sn{font-family:'DM Serif Display',serif;font-size:24px;color:var(--yel);line-height:1;}
+.sring .sd{font-size:10px;color:#7a9a8a;margin-top:1px;}
+.scv h2{font-family:'DM Serif Display',serif;font-size:19px;margin-bottom:5px;text-align:center;}
+.scv p{color:var(--muted);font-size:12px;margin-bottom:16px;text-align:center;}
+.srow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:18px;}
+.st{padding:5px 12px;border-radius:99px;font-size:11px;font-weight:600;}
+.st.ok{background:#eef2df;color:var(--oli);}
+.st.nok{background:#f7eaea;color:var(--win);}
+.st.pct{background:#fdf0e4;color:var(--pri);}
+.wb{width:100%;max-width:460px;margin-bottom:18px;text-align:left;}
+.wt{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.wi{background:var(--card);border-radius:10px;padding:9px 12px;margin-bottom:5px;border-left:3px solid var(--win);font-size:12px;line-height:1.5;}
+.win2{color:var(--win);font-weight:600;font-size:10px;margin-bottom:1px;}
+.sbtns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+.rhome{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:28px 18px;gap:14px;overflow-y:auto;}
+.rhome h2{font-family:'DM Serif Display',serif;font-size:20px;text-align:center;}
+.rhome p{color:var(--muted);font-size:12px;text-align:center;max-width:300px;line-height:1.6;}
+.rcards{display:flex;flex-direction:column;gap:8px;width:100%;max-width:380px;}
+.rcard{background:var(--card);border:1.5px solid var(--bdr);border-radius:12px;padding:13px 15px;}
+.rc-t{font-weight:600;font-size:13px;}
+.rc-s{font-size:11px;color:var(--muted);margin-top:2px;}
+.rbtns{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;width:100%;max-width:380px;}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="tnav">
+  <div class="tnav-t">P3 · Clínica Médica de Grandes Animais</div>
+  <div class="ttabs">
+    
+    <button class="ttab active" onclick="switchTopic('colica',this)">🐴 Abdome Agudo</button>
+    <button class="ttab" onclick="switchTopic('locomotor',this)">🦴 Locomotor</button>
+    <button class="ttab" onclick="switchTopic('metabolico',this)">⚗️ Metabólicas</button>
+    <button class="ttab" onclick="switchTopic('ruminantes',this)">🐄 Digestório Rum.</button>
+    <button class="ttab" onclick="switchTopic('neonatologia',this)">🐣 Neonatologia</button>
+    <button class="ttab" onclick="switchTopic('podologia',this)">🐄 Podologia Rum.</button>
+    <button class="ttab" onclick="switchTopic('geral',this)">🔀 Revisão Geral</button>
+  </div>
+</div>
+<div class="sw" id="sw"><div class="stabs" id="stabs"></div></div>
+
+<!-- COLICA -->
+<div id="tv-colica" class="tv active">
+  <div id="colica-quiz" class="sv active"><div class="qplay" id="colica-qplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="colica-qpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="colica-qt">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="colica-qok">0</div><div class="l">Acerto</div></div><div class="pill"><div class="v r" id="colica-qerr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="colica-qrem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="colica-qlbl"></span><span id="colica-qpct"></span></div></div><div class="qcard"><div class="qey" id="colica-qey"></div><div class="qtxt" id="colica-qtxt"></div><div class="opts" id="colica-qopts"></div><div class="fb" id="colica-qfb"></div></div><div class="qnav"><button class="btn" id="colica-qprev" onclick="qPrev('colica')" disabled>← Anterior</button><button class="btn btn-dk btn-f" id="colica-qnext" onclick="qNext('colica')" disabled>Próxima →</button></div></div><div id="colica-qscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="colica-sn"></div><div class="sd" id="colica-sd"></div></div><h2 id="colica-stitle"></h2><p id="colica-ssub"></p><div class="srow" id="colica-srow"></div><div class="wb" id="colica-sww"><div class="wt">❌ Questões que você errou</div><div id="colica-swl"></div></div><div class="sbtns"><button class="btn" onclick="qRestart('colica',false)">Refazer tudo</button><button class="btn btn-win" onclick="qRestart('colica',true)">Só as erradas</button></div></div></div></div>
+  <div id="colica-fc" class="sv"><div id="colica-fplay" class="fplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="colica-fpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="colica-ft">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="colica-fok">0</div><div class="l">Sabia</div></div><div class="pill"><div class="v r" id="colica-ferr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="colica-frem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="colica-flbl"></span><span id="colica-fpct"></span></div></div><div class="fflip" id="colica-fflip" onclick="fcFlip('colica')"><div class="finn"><div class="fface ffront"><div id="colica-fwarn"></div><div class="flbl">Pergunta</div><div class="fq" id="colica-fq"></div><div class="thint">Toque para revelar</div></div><div class="fface fback"><div class="flbl">Resposta</div><div class="fa" id="colica-fa"></div></div></div></div><div class="fknow" id="colica-fknow"><button class="btn btn-win btn-f" onclick="fcAns('colica',false)">✗ Não sabia</button><button class="btn btn-oli btn-f" onclick="fcAns('colica',true)">✓ Sabia!</button></div><div class="fctrl"><button class="btn" id="colica-fprev" onclick="fcPrev('colica')" disabled>← Anterior</button><button class="btn btn-dk btn-f" onclick="fcFlip('colica')">Virar</button><button class="btn" onclick="fcAns('colica',null)">Próxima →</button></div><div class="fctrl2"><button class="btn" onclick="fcShuffle('colica')">Embaralhar</button><button class="btn" onclick="fcRestart('colica',false)">Reiniciar</button><button class="btn btn-rt" onclick="fcRestart('colica',true)">Revisar erros</button></div></div><div id="colica-fscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="colica-fsn"></div><div class="sd" id="colica-fsd"></div></div><h2 id="colica-fstitle"></h2><p id="colica-fssub"></p><div class="srow" id="colica-fsrow"></div><div class="wb" id="colica-fsww"><div class="wt">🔁 Não sabia</div><div id="colica-fswl"></div></div><div class="sbtns"><button class="btn" onclick="fcRestart('colica',false)">Refazer todos</button><button class="btn btn-win" onclick="fcRestart('colica',true)">Só os errados</button></div></div></div></div>
+</div>
+
+<!-- LOCOMOTOR -->
+<div id="tv-locomotor" class="tv">
+  <div id="locomotor-quiz" class="sv active"><div class="qplay" id="locomotor-qplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="locomotor-qpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="locomotor-qt">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="locomotor-qok">0</div><div class="l">Acerto</div></div><div class="pill"><div class="v r" id="locomotor-qerr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="locomotor-qrem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="locomotor-qlbl"></span><span id="locomotor-qpct"></span></div></div><div class="qcard"><div class="qey" id="locomotor-qey"></div><div class="qtxt" id="locomotor-qtxt"></div><div class="opts" id="locomotor-qopts"></div><div class="fb" id="locomotor-qfb"></div></div><div class="qnav"><button class="btn" id="locomotor-qprev" onclick="qPrev('locomotor')" disabled>← Anterior</button><button class="btn btn-dk btn-f" id="locomotor-qnext" onclick="qNext('locomotor')" disabled>Próxima →</button></div></div><div id="locomotor-qscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="locomotor-sn"></div><div class="sd" id="locomotor-sd"></div></div><h2 id="locomotor-stitle"></h2><p id="locomotor-ssub"></p><div class="srow" id="locomotor-srow"></div><div class="wb" id="locomotor-sww"><div class="wt">❌ Questões que você errou</div><div id="locomotor-swl"></div></div><div class="sbtns"><button class="btn" onclick="qRestart('locomotor',false)">Refazer tudo</button><button class="btn btn-win" onclick="qRestart('locomotor',true)">Só as erradas</button></div></div></div></div>
+  <div id="locomotor-fc" class="sv"><div id="locomotor-fplay" class="fplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="locomotor-fpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="locomotor-ft">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="locomotor-fok">0</div><div class="l">Sabia</div></div><div class="pill"><div class="v r" id="locomotor-ferr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="locomotor-frem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="locomotor-flbl"></span><span id="locomotor-fpct"></span></div></div><div class="fflip" id="locomotor-fflip" onclick="fcFlip('locomotor')"><div class="finn"><div class="fface ffront"><div id="locomotor-fwarn"></div><div class="flbl">Pergunta</div><div class="fq" id="locomotor-fq"></div><div class="thint">Toque para revelar</div></div><div class="fface fback"><div class="flbl">Resposta</div><div class="fa" id="locomotor-fa"></div></div></div></div><div class="fknow" id="locomotor-fknow"><button class="btn btn-win btn-f" onclick="fcAns('locomotor',false)">✗ Não sabia</button><button class="btn btn-oli btn-f" onclick="fcAns('locomotor',true)">✓ Sabia!</button></div><div class="fctrl"><button class="btn" id="locomotor-fprev" onclick="fcPrev('locomotor')" disabled>← Anterior</button><button class="btn btn-dk btn-f" onclick="fcFlip('locomotor')">Virar</button><button class="btn" onclick="fcAns('locomotor',null)">Próxima →</button></div><div class="fctrl2"><button class="btn" onclick="fcShuffle('locomotor')">Embaralhar</button><button class="btn" onclick="fcRestart('locomotor',false)">Reiniciar</button><button class="btn btn-rt" onclick="fcRestart('locomotor',true)">Revisar erros</button></div></div><div id="locomotor-fscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="locomotor-fsn"></div><div class="sd" id="locomotor-fsd"></div></div><h2 id="locomotor-fstitle"></h2><p id="locomotor-fssub"></p><div class="srow" id="locomotor-fsrow"></div><div class="wb" id="locomotor-fsww"><div class="wt">🔁 Não sabia</div><div id="locomotor-fswl"></div></div><div class="sbtns"><button class="btn" onclick="fcRestart('locomotor',false)">Refazer todos</button><button class="btn btn-win" onclick="fcRestart('locomotor',true)">Só os errados</button></div></div></div></div>
+</div>
+
+<!-- METABOLICO -->
+<div id="tv-metabolico" class="tv">
+  <div id="metabolico-quiz" class="sv active"><div class="qplay" id="metabolico-qplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="metabolico-qpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="metabolico-qt">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="metabolico-qok">0</div><div class="l">Acerto</div></div><div class="pill"><div class="v r" id="metabolico-qerr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="metabolico-qrem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="metabolico-qlbl"></span><span id="metabolico-qpct"></span></div></div><div class="qcard"><div class="qey" id="metabolico-qey"></div><div class="qtxt" id="metabolico-qtxt"></div><div class="opts" id="metabolico-qopts"></div><div class="fb" id="metabolico-qfb"></div></div><div class="qnav"><button class="btn" id="metabolico-qprev" onclick="qPrev('metabolico')" disabled>← Anterior</button><button class="btn btn-dk btn-f" id="metabolico-qnext" onclick="qNext('metabolico')" disabled>Próxima →</button></div></div><div id="metabolico-qscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="metabolico-sn"></div><div class="sd" id="metabolico-sd"></div></div><h2 id="metabolico-stitle"></h2><p id="metabolico-ssub"></p><div class="srow" id="metabolico-srow"></div><div class="wb" id="metabolico-sww"><div class="wt">❌ Questões que você errou</div><div id="metabolico-swl"></div></div><div class="sbtns"><button class="btn" onclick="qRestart('metabolico',false)">Refazer tudo</button><button class="btn btn-win" onclick="qRestart('metabolico',true)">Só as erradas</button></div></div></div></div>
+  <div id="metabolico-fc" class="sv"><div id="metabolico-fplay" class="fplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="metabolico-fpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="metabolico-ft">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="metabolico-fok">0</div><div class="l">Sabia</div></div><div class="pill"><div class="v r" id="metabolico-ferr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="metabolico-frem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="metabolico-flbl"></span><span id="metabolico-fpct"></span></div></div><div class="fflip" id="metabolico-fflip" onclick="fcFlip('metabolico')"><div class="finn"><div class="fface ffront"><div id="metabolico-fwarn"></div><div class="flbl">Pergunta</div><div class="fq" id="metabolico-fq"></div><div class="thint">Toque para revelar</div></div><div class="fface fback"><div class="flbl">Resposta</div><div class="fa" id="metabolico-fa"></div></div></div></div><div class="fknow" id="metabolico-fknow"><button class="btn btn-win btn-f" onclick="fcAns('metabolico',false)">✗ Não sabia</button><button class="btn btn-oli btn-f" onclick="fcAns('metabolico',true)">✓ Sabia!</button></div><div class="fctrl"><button class="btn" id="metabolico-fprev" onclick="fcPrev('metabolico')" disabled>← Anterior</button><button class="btn btn-dk btn-f" onclick="fcFlip('metabolico')">Virar</button><button class="btn" onclick="fcAns('metabolico',null)">Próxima →</button></div><div class="fctrl2"><button class="btn" onclick="fcShuffle('metabolico')">Embaralhar</button><button class="btn" onclick="fcRestart('metabolico',false)">Reiniciar</button><button class="btn btn-rt" onclick="fcRestart('metabolico',true)">Revisar erros</button></div></div><div id="metabolico-fscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="metabolico-fsn"></div><div class="sd" id="metabolico-fsd"></div></div><h2 id="metabolico-fstitle"></h2><p id="metabolico-fssub"></p><div class="srow" id="metabolico-fsrow"></div><div class="wb" id="metabolico-fsww"><div class="wt">🔁 Não sabia</div><div id="metabolico-fswl"></div></div><div class="sbtns"><button class="btn" onclick="fcRestart('metabolico',false)">Refazer todos</button><button class="btn btn-win" onclick="fcRestart('metabolico',true)">Só os errados</button></div></div></div></div>
+</div>
+
+<!-- RUMINANTES -->
+<div id="tv-ruminantes" class="tv">
+  <div id="ruminantes-quiz" class="sv active"><div class="qplay" id="ruminantes-qplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="ruminantes-qpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="ruminantes-qt">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="ruminantes-qok">0</div><div class="l">Acerto</div></div><div class="pill"><div class="v r" id="ruminantes-qerr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="ruminantes-qrem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="ruminantes-qlbl"></span><span id="ruminantes-qpct"></span></div></div><div class="qcard"><div class="qey" id="ruminantes-qey"></div><div class="qtxt" id="ruminantes-qtxt"></div><div class="opts" id="ruminantes-qopts"></div><div class="fb" id="ruminantes-qfb"></div></div><div class="qnav"><button class="btn" id="ruminantes-qprev" onclick="qPrev('ruminantes')" disabled>← Anterior</button><button class="btn btn-dk btn-f" id="ruminantes-qnext" onclick="qNext('ruminantes')" disabled>Próxima →</button></div></div><div id="ruminantes-qscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="ruminantes-sn"></div><div class="sd" id="ruminantes-sd"></div></div><h2 id="ruminantes-stitle"></h2><p id="ruminantes-ssub"></p><div class="srow" id="ruminantes-srow"></div><div class="wb" id="ruminantes-sww"><div class="wt">❌ Questões que você errou</div><div id="ruminantes-swl"></div></div><div class="sbtns"><button class="btn" onclick="qRestart('ruminantes',false)">Refazer tudo</button><button class="btn btn-win" onclick="qRestart('ruminantes',true)">Só as erradas</button></div></div></div></div>
+  <div id="ruminantes-fc" class="sv"><div id="ruminantes-fplay" class="fplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="ruminantes-fpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="ruminantes-ft">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="ruminantes-fok">0</div><div class="l">Sabia</div></div><div class="pill"><div class="v r" id="ruminantes-ferr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="ruminantes-frem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="ruminantes-flbl"></span><span id="ruminantes-fpct"></span></div></div><div class="fflip" id="ruminantes-fflip" onclick="fcFlip('ruminantes')"><div class="finn"><div class="fface ffront"><div id="ruminantes-fwarn"></div><div class="flbl">Pergunta</div><div class="fq" id="ruminantes-fq"></div><div class="thint">Toque para revelar</div></div><div class="fface fback"><div class="flbl">Resposta</div><div class="fa" id="ruminantes-fa"></div></div></div></div><div class="fknow" id="ruminantes-fknow"><button class="btn btn-win btn-f" onclick="fcAns('ruminantes',false)">✗ Não sabia</button><button class="btn btn-oli btn-f" onclick="fcAns('ruminantes',true)">✓ Sabia!</button></div><div class="fctrl"><button class="btn" id="ruminantes-fprev" onclick="fcPrev('ruminantes')" disabled>← Anterior</button><button class="btn btn-dk btn-f" onclick="fcFlip('ruminantes')">Virar</button><button class="btn" onclick="fcAns('ruminantes',null)">Próxima →</button></div><div class="fctrl2"><button class="btn" onclick="fcShuffle('ruminantes')">Embaralhar</button><button class="btn" onclick="fcRestart('ruminantes',false)">Reiniciar</button><button class="btn btn-rt" onclick="fcRestart('ruminantes',true)">Revisar erros</button></div></div><div id="ruminantes-fscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="ruminantes-fsn"></div><div class="sd" id="ruminantes-fsd"></div></div><h2 id="ruminantes-fstitle"></h2><p id="ruminantes-fssub"></p><div class="srow" id="ruminantes-fsrow"></div><div class="wb" id="ruminantes-fsww"><div class="wt">🔁 Não sabia</div><div id="ruminantes-fswl"></div></div><div class="sbtns"><button class="btn" onclick="fcRestart('ruminantes',false)">Refazer todos</button><button class="btn btn-win" onclick="fcRestart('ruminantes',true)">Só os errados</button></div></div></div></div>
+</div>
+
+
+<!-- NEONATOLOGIA -->
+<div id="tv-neonatologia" class="tv">
+  <div id="neonatologia-quiz" class="sv active"><div class="qplay" id="neonatologia-qplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="neonatologia-qpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="neonatologia-qt">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="neonatologia-qok">0</div><div class="l">Acerto</div></div><div class="pill"><div class="v r" id="neonatologia-qerr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="neonatologia-qrem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="neonatologia-qlbl"></span><span id="neonatologia-qpct"></span></div></div><div class="qcard"><div class="qey" id="neonatologia-qey"></div><div class="qtxt" id="neonatologia-qtxt"></div><div class="opts" id="neonatologia-qopts"></div><div class="fb" id="neonatologia-qfb"></div></div><div class="qnav"><button class="btn" id="neonatologia-qprev" onclick="qPrev('neonatologia')" disabled>← Anterior</button><button class="btn btn-dk btn-f" id="neonatologia-qnext" onclick="qNext('neonatologia')" disabled>Próxima →</button></div></div><div id="neonatologia-qscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="neonatologia-sn"></div><div class="sd" id="neonatologia-sd"></div></div><h2 id="neonatologia-stitle"></h2><p id="neonatologia-ssub"></p><div class="srow" id="neonatologia-srow"></div><div class="wb" id="neonatologia-sww"><div class="wt">❌ Questões que você errou</div><div id="neonatologia-swl"></div></div><div class="sbtns"><button class="btn" onclick="qRestart('neonatologia',false)">Refazer tudo</button><button class="btn btn-win" onclick="qRestart('neonatologia',true)">Só as erradas</button></div></div></div></div>
+  <div id="neonatologia-fc" class="sv"><div id="neonatologia-fplay" class="fplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="neonatologia-fpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="neonatologia-ft">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="neonatologia-fok">0</div><div class="l">Sabia</div></div><div class="pill"><div class="v r" id="neonatologia-ferr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="neonatologia-frem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="neonatologia-flbl"></span><span id="neonatologia-fpct"></span></div></div><div class="fflip" id="neonatologia-fflip" onclick="fcFlip('neonatologia')"><div class="finn"><div class="fface ffront"><div id="neonatologia-fwarn"></div><div class="flbl">Pergunta</div><div class="fq" id="neonatologia-fq"></div><div class="thint">Toque para revelar</div></div><div class="fface fback"><div class="flbl">Resposta</div><div class="fa" id="neonatologia-fa"></div></div></div></div><div class="fknow" id="neonatologia-fknow"><button class="btn btn-win btn-f" onclick="fcAns('neonatologia',false)">✗ Não sabia</button><button class="btn btn-oli btn-f" onclick="fcAns('neonatologia',true)">✓ Sabia!</button></div><div class="fctrl"><button class="btn" id="neonatologia-fprev" onclick="fcPrev('neonatologia')" disabled>← Anterior</button><button class="btn btn-dk btn-f" onclick="fcFlip('neonatologia')">Virar</button><button class="btn" onclick="fcAns('neonatologia',null)">Próxima →</button></div><div class="fctrl2"><button class="btn" onclick="fcShuffle('neonatologia')">Embaralhar</button><button class="btn" onclick="fcRestart('neonatologia',false)">Reiniciar</button><button class="btn btn-rt" onclick="fcRestart('neonatologia',true)">Revisar erros</button></div></div><div id="neonatologia-fscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="neonatologia-fsn"></div><div class="sd" id="neonatologia-fsd"></div></div><h2 id="neonatologia-fstitle"></h2><p id="neonatologia-fssub"></p><div class="srow" id="neonatologia-fsrow"></div><div class="wb" id="neonatologia-fsww"><div class="wt">🔁 Não sabia</div><div id="neonatologia-fswl"></div></div><div class="sbtns"><button class="btn" onclick="fcRestart('neonatologia',false)">Refazer todos</button><button class="btn btn-win" onclick="fcRestart('neonatologia',true)">Só os errados</button></div></div></div></div>
+</div>
+
+<!-- PODOLOGIA -->
+<div id="tv-podologia" class="tv">
+  <div id="podologia-quiz" class="sv active"><div class="qplay" id="podologia-qplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="podologia-qpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="podologia-qt">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="podologia-qok">0</div><div class="l">Acerto</div></div><div class="pill"><div class="v r" id="podologia-qerr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="podologia-qrem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="podologia-qlbl"></span><span id="podologia-qpct"></span></div></div><div class="qcard"><div class="qey" id="podologia-qey"></div><div class="qtxt" id="podologia-qtxt"></div><div class="opts" id="podologia-qopts"></div><div class="fb" id="podologia-qfb"></div></div><div class="qnav"><button class="btn" id="podologia-qprev" onclick="qPrev('podologia')" disabled>← Anterior</button><button class="btn btn-dk btn-f" id="podologia-qnext" onclick="qNext('podologia')" disabled>Próxima →</button></div></div><div id="podologia-qscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="podologia-sn"></div><div class="sd" id="podologia-sd"></div></div><h2 id="podologia-stitle"></h2><p id="podologia-ssub"></p><div class="srow" id="podologia-srow"></div><div class="wb" id="podologia-sww"><div class="wt">❌ Questões que você errou</div><div id="podologia-swl"></div></div><div class="sbtns"><button class="btn" onclick="qRestart('podologia',false)">Refazer tudo</button><button class="btn btn-win" onclick="qRestart('podologia',true)">Só as erradas</button></div></div></div></div>
+  <div id="podologia-fc" class="sv"><div id="podologia-fplay" class="fplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="podologia-fpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="podologia-ft">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="podologia-fok">0</div><div class="l">Sabia</div></div><div class="pill"><div class="v r" id="podologia-ferr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="podologia-frem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="podologia-flbl"></span><span id="podologia-fpct"></span></div></div><div class="fflip" id="podologia-fflip" onclick="fcFlip('podologia')"><div class="finn"><div class="fface ffront"><div id="podologia-fwarn"></div><div class="flbl">Pergunta</div><div class="fq" id="podologia-fq"></div><div class="thint">Toque para revelar</div></div><div class="fface fback"><div class="flbl">Resposta</div><div class="fa" id="podologia-fa"></div></div></div></div><div class="fknow" id="podologia-fknow"><button class="btn btn-win btn-f" onclick="fcAns('podologia',false)">✗ Não sabia</button><button class="btn btn-oli btn-f" onclick="fcAns('podologia',true)">✓ Sabia!</button></div><div class="fctrl"><button class="btn" id="podologia-fprev" onclick="fcPrev('podologia')" disabled>← Anterior</button><button class="btn btn-dk btn-f" onclick="fcFlip('podologia')">Virar</button><button class="btn" onclick="fcAns('podologia',null)">Próxima →</button></div><div class="fctrl2"><button class="btn" onclick="fcShuffle('podologia')">Embaralhar</button><button class="btn" onclick="fcRestart('podologia',false)">Reiniciar</button><button class="btn btn-rt" onclick="fcRestart('podologia',true)">Revisar erros</button></div></div><div id="podologia-fscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="podologia-fsn"></div><div class="sd" id="podologia-fsd"></div></div><h2 id="podologia-fstitle"></h2><p id="podologia-fssub"></p><div class="srow" id="podologia-fsrow"></div><div class="wb" id="podologia-fsww"><div class="wt">🔁 Não sabia</div><div id="podologia-fswl"></div></div><div class="sbtns"><button class="btn" onclick="fcRestart('podologia',false)">Refazer todos</button><button class="btn btn-win" onclick="fcRestart('podologia',true)">Só os errados</button></div></div></div></div>
+</div>
+<!-- GERAL -->
+<div id="tv-geral" class="tv">
+  <div id="geral-home" class="sv active">
+    <div class="rhome">
+      <h2>Revisão Geral 🔀</h2>
+      <p>Mistura e embaralha todos os temas. Ideal para o dia antes da prova!</p>
+      <div class="rcards" id="geral-rcards"></div>
+      <div class="rbtns">
+        <button class="btn btn-dk" onclick="startGeral('q')">Quiz geral embaralhado</button>
+        <button class="btn btn-dk" onclick="startGeral('f')">Flashcards gerais embaralhados</button>
+      </div>
+    </div>
+  </div>
+  <div id="geral-quiz" class="sv"><div class="qplay" id="geral-qplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="geral-qpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="geral-qt">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="geral-qok">0</div><div class="l">Acerto</div></div><div class="pill"><div class="v r" id="geral-qerr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="geral-qrem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="geral-qlbl"></span><span id="geral-qpct"></span></div></div><div class="qcard"><div class="qey" id="geral-qey"></div><div class="qtxt" id="geral-qtxt"></div><div class="opts" id="geral-qopts"></div><div class="fb" id="geral-qfb"></div></div><div class="qnav"><button class="btn" id="geral-qprev" onclick="qPrev('geral')" disabled>← Anterior</button><button class="btn btn-dk btn-f" id="geral-qnext" onclick="qNext('geral')" disabled>Próxima →</button></div></div><div id="geral-qscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="geral-sn"></div><div class="sd" id="geral-sd"></div></div><h2 id="geral-stitle"></h2><p id="geral-ssub"></p><div class="srow" id="geral-srow"></div><div class="wb" id="geral-sww"><div class="wt">❌ Questões que você errou</div><div id="geral-swl"></div></div><div class="sbtns"><button class="btn" onclick="startGeral('q')">Refazer tudo</button><button class="btn btn-win" onclick="geralRetry('q')">Só as erradas</button><button class="btn" onclick="backHome()">← Voltar</button></div></div></div></div>
+  <div id="geral-fc" class="sv"><div id="geral-fplay" class="fplay"><div style="flex-shrink:0"><div class="pb"><div class="pbf" id="geral-fpf" style="width:0"></div></div><div class="crow"><div class="pill"><div class="v" id="geral-ft">0</div><div class="l">Total</div></div><div class="pill"><div class="v g" id="geral-fok">0</div><div class="l">Sabia</div></div><div class="pill"><div class="v r" id="geral-ferr">0</div><div class="l">Erro</div></div><div class="pill"><div class="v" id="geral-frem">0</div><div class="l">Restam</div></div></div><div class="pl"><span id="geral-flbl"></span><span id="geral-fpct"></span></div></div><div class="fflip" id="geral-fflip" onclick="fcFlip('geral')"><div class="finn"><div class="fface ffront"><div id="geral-fwarn"></div><div class="flbl">Pergunta</div><div class="fq" id="geral-fq"></div><div class="thint">Toque para revelar</div></div><div class="fface fback"><div class="flbl">Resposta</div><div class="fa" id="geral-fa"></div></div></div></div><div class="fknow" id="geral-fknow"><button class="btn btn-win btn-f" onclick="fcAns('geral',false)">✗ Não sabia</button><button class="btn btn-oli btn-f" onclick="fcAns('geral',true)">✓ Sabia!</button></div><div class="fctrl"><button class="btn" id="geral-fprev" onclick="fcPrev('geral')" disabled>← Anterior</button><button class="btn btn-dk btn-f" onclick="fcFlip('geral')">Virar</button><button class="btn" onclick="fcAns('geral',null)">Próxima →</button></div><div class="fctrl2"><button class="btn" onclick="startGeral('f')">Reiniciar</button><button class="btn btn-rt" onclick="geralRetry('f')">Revisar erros</button><button class="btn" onclick="backHome()">← Voltar</button></div></div><div id="geral-fscore" style="display:none;flex:1;overflow:hidden;"><div class="scv"><div class="sring"><div class="sn" id="geral-fsn"></div><div class="sd" id="geral-fsd"></div></div><h2 id="geral-fstitle"></h2><p id="geral-fssub"></p><div class="srow" id="geral-fsrow"></div><div class="wb" id="geral-fsww"><div class="wt">🔁 Não sabia</div><div id="geral-fswl"></div></div><div class="sbtns"><button class="btn" onclick="startGeral('f')">Refazer todos</button><button class="btn btn-win" onclick="geralRetry('f')">Só os errados</button><button class="btn" onclick="backHome()">← Voltar</button></div></div></div></div>
+</div>
+
+</div>
+<script>
+const TOPICS=['colica','locomotor','metabolico','ruminantes','neonatologia','podologia'];
+const TLABELS={colica:'🐴 Abdome Agudo',locomotor:'🦴 Locomotor',metabolico:'⚗️ Metabólicas',ruminantes:'🐄 Digestório Rum.',neonatologia:'🐣 Neonatologia',podologia:'🐄 Podologia Rum.'};
+const SCFG={
+  colica:[{id:'colica-quiz',l:'Quiz (26)'},{id:'colica-fc',l:'Flashcards (30)'}],
+  locomotor:[{id:'locomotor-quiz',l:'Quiz (36)'},{id:'locomotor-fc',l:'Flashcards (40)'}],
+  metabolico:[{id:'metabolico-quiz',l:'Quiz (24)'},{id:'metabolico-fc',l:'Flashcards (26)'}],
+  ruminantes:[{id:'ruminantes-quiz',l:'Quiz (25)'},{id:'ruminantes-fc',l:'Flashcards (27)'}],
+  neonatologia:[{id:'neonatologia-quiz',l:'Quiz (30)'},{id:'neonatologia-fc',l:'Flashcards (33)'}],
+  podologia:[{id:'podologia-quiz',l:'Quiz (31)'},{id:'podologia-fc',l:'Flashcards (29)'}],
+  geral:[]
+};
+
+const DATA={
+colica:{
+questions:[
+{q:"A síndrome cólica em equinos é atualmente denominada:",opts:["Enteropatia aguda","Abdome agudo","Síndrome de dor visceral","Distensão gastrointestinal"],a:1,fb:"Abdome agudo é o termo atual. É a principal causa de morte em equinos. Síndrome clínica caracterizada por dor abdominal não traumática, súbita e de intensidade variável."},
+{q:"Qual é o trânsito total do alimento pelo trato digestório do equino, segundo a literatura mais recente?",opts:["12 a 24 horas","36 a 56 horas","72 a 96 horas","5 a 7 dias"],a:1,fb:"O trânsito total é de 36 a 56 horas. Os compartimentos intestinais são muito segmentados, e a flexura pélvica (ponto mais estreito) é onde a ingesta mais se compacta."},
+{q:"A capacidade gástrica do equino é de aproximadamente:",opts:["2-5 L","5-8 L","12-18 L","25-30 L"],a:2,fb:"A capacidade gástrica do equino é de 12-18L. Se esse conteúdo não for exonerado via sonda nasogástrica em quadro obstrutivo, pode ocorrer ruptura gástrica."},
+{q:"Por que o equino NÃO consegue vomitar?",opts:["Ausência de receptores gástricos de distensão","Trânsito unidirecional esôfago-estômago por centro do vômito rudimentar + ausência de prensa abdominal","Estômago pequeno com esvaziamento rápido","Formato esférico do estômago"],a:1,fb:"Trânsito unidirecional esôfago-estômago: centro do vômito rudimentar + ausência de prensa abdominal. Isso aumenta a susceptibilidade a alterações GI quando há ingestão de algo inadequado ou corpo estranho."},
+{q:"O intestino delgado do equino é predisposto a ectopias, volvos e torções porque:",opts:["É curto e pouco móvel","Está suspenso por um mesentério extremamente desenvolvido, com apenas um ponto de fixação no topo do abdome","Tem múltiplos pontos de fixação rígidos","Não possui serosa"],a:1,fb:"Fator anatômico do abdome agudo: intestino delgado x mesentério desenvolvido. As alças estão soltas na cavidade com apenas um ponto de fixação — favorece ectopias, volvos e torções, podendo até se insinuar no canal inguinal."},
+{q:"Quando o estômago do equino se rompe, o que acontece com a dor?",opts:["Intensifica-se progressivamente","Torna-se pulsátil","Cessa imediatamente (falsa melhora)","Migra para o flanco"],a:2,fb:"A dor CESSA — falsa melhora. O animal pode morrer logo depois pela peritonite séptica generalizada."},
+{q:"Na ausculta abdominal do equino, o padrão normal de borborigmos é:",opts:["Contínuos e de alta frequência","1 a 2 borborigmos a cada 3-4 minutos","1 borborigmo a cada 10-15 minutos","Ausentes em repouso"],a:1,fb:"1 a 2 borborigmos a cada 3-4 minutos são normais. A ausculta permite determinar o sentido do movimento (mais aboral que oral) e a viabilidade intestinal."},
+{q:"'Salsichões pretos' na palpação transretal são: (PROVA)",opts:["Fecalomas no cólon menor","Alças de intestino delgado distendidas por gás — achado patognomônico","Compactação cecal de grande volume","Deslocamento do cólon maior"],a:1,fb:"Alças de ID cheias de ar = patognomônico de cólica por obstrução de intestino delgado, quando somado a outras queixas clínicas."},
+{q:"O refluxo enterogástrico na sonda nasogástrica é indicativo de:",opts:["Compactação de cólon maior","Distensão gástrica por aerofagia","Obstrução intestinal ou enterite proximal (duodenojejunite)","Ulceração gástrica ativa"],a:2,fb:"pH alcalino (6-8) = origem intestinal = refluxo enterogástrico = obstrução intestinal ou clostridiose. A principal causa na rotina é obstrução intestinal, com protocolo cirúrgico."},
+{q:"A frequência cardíaca de referência (normal) do equino é:",opts:["20-30 bpm","28-44 bpm","50-70 bpm","Acima de 80 bpm"],a:1,fb:"FC normal do equino: 28-44 bpm. Faixas de prognóstico na cólica: 40-60 favorável | 60-80 reservado | 80-100 reservado a desfavorável | >100 desfavorável."},
+{q:"Qual faixa de frequência respiratória (mrm) indica prognóstico DESFAVORÁVEL na cólica?",opts:["25-40","40-65","Acima de 60","8-12"],a:2,fb:"FR: 25-40 favorável | 40-65 reservado | acima de 60 desfavorável. Faixa normal de referência: 8-12 mrm."},
+{q:"A temperatura retal elevada (febre) em um quadro de cólica pode estar associada a:",opts:["Compactação simples de cólon maior","Duodenojejunite proximal (enterite proximal)","Espasmo do íleo","Deslocamento do cólon maior sem comprometimento vascular"],a:1,fb:"Temperatura retal normal: 37,5-38,5°C. A febre pode estar associada a uma duodenojejunite proximal — diagnóstico diferencial importante."},
+{q:"O tempo de preenchimento capilar (TPC) normal do equino é de:",opts:["Menos de 1 segundo","1 a 2 segundos","3 a 4 segundos","Acima de 5 segundos"],a:1,fb:"TPC normal: 1-2 segundos. Seu aumento, junto com aumento de FC, indica deterioração do quadro cardiovascular — critério de encaminhamento cirúrgico."},
+{q:"Qual NÃO é um dos critérios clássicos para encaminhamento cirúrgico na cólica? (PROVA)",opts:["Deterioração do quadro cardiovascular","Dores abdominais recidivantes após analgesia","Ausência de fezes por 12 horas isoladamente","Distensão de alças de intestino delgado na palpação transretal"],a:2,fb:"Critérios cirúrgicos: 1) Deterioração cardiovascular 2) Dor recidivante pós-analgesia 3) Refluxo enterogástrico 4) Distensão de ID na palpação 5) Análise do líquido peritoneal. Ausência isolada de fezes não é critério."},
+{q:"Por que cavalos que bebem água gelada podem desenvolver cólica funcional?",opts:["Hipotermia sistêmica generalizada","Espasmo de receptores intestinais e contração muscular, levando a obstrução funcional","Diluição excessiva do conteúdo gástrico","Redução da motilidade ruminal"],a:1,fb:"Água gelada pode gerar espasmos em receptores intestinais e contração muscular, levando a uma obstrução funcional (não mecânica)."},
+{q:"Por que equinos mantidos em vida livre raramente apresentam cólica, ao contrário dos confinados?",opts:["Comem menos quantidade de alimento por dia","São pastejadores contínuos (16-18h/dia) versus dieta concentrada 2-3x/dia em ambiente restrito e estressante","Têm sistema imune mais desenvolvido","Bebem menos água"],a:1,fb:"Equinos são gregários e pastejadores contínuos (16-18h/dia), com capacidade gástrica pequena adaptada a isso. Em ambiente restrito, com dietas concentradas 2-3x/dia e estresse, há maior predisposição à cólica."},
+{q:"A compactação organizada (enterólito, plástico) responde a:",opts:["Tratamento clínico com laxantes","Hidratação enteral exclusiva","Tratamento cirúrgico","Carminativos e simeticona"],a:2,fb:"Compactações organizadas = cirúrgico. Não organizadas (ingesta, areia, cascalho) = clínico, mais comuns no inverno (ingesta mais ressecada pela falta de chuva), geralmente retêm na flexura pélvica."},
+{q:"AINE de primeira escolha na analgesia da cólica equina:",opts:["Meloxicam","Fenilbutazona","Flunixin meglumine (Banamine) — efeito antitoxêmico","Cetoprofeno"],a:2,fb:"Flunixin meglumine (Banamine): 1ª escolha, com efeito antitoxêmico importante. Outras opções: dipirona sódica, fenilbutazona, cetoprofeno, meloxicam."},
+{q:"Na reposição volêmica do pós-operatório de cólica equina, a conduta correta é:",opts:["Iniciar sempre com coloides para expansão rápida","Iniciar sempre com cristaloides — coloides podem trazer sérios prejuízos","Usar exclusivamente sangue total","Evitar qualquer fluidoterapia no pós-operatório imediato"],a:1,fb:"O cólon equino é um grande reservatório de água — afecções têm resultado grave na volemia. No pós-operatório de cólica, a reposição volêmica inicial deve cursar SEMPRE com cristaloides; coloides podem trazer sérios prejuízos."},
+{q:"A videolaparoscopia diagnóstica na cólica:",opts:["É indicada como primeiro exame, antes da palpação","É realizada exclusivamente sob anestesia geral em decúbito","Pode ser realizada com o equino em apoio quadrupedal, após esgotados os meios clínicos","Substitui completamente a palpação transretal"],a:2,fb:"Minimamente invasiva (três pontos), utilizada após esgotados os meios de diagnóstico clínico. Pode ser realizada em estação. Diferencia abdome agudo clínico de cirúrgico, permite biópsia de estruturas e massas."},
+{q:"'Abdome branco' ou 'abdome inocente' refere-se a:",opts:["Abdome com peritonite difusa","Laparotomia (geralmente mediana pré-umbilical) onde não se encontra nada ou apenas ar","Distensão gástrica por aerofagia","Compactação de cólon menor"],a:1,fb:"Laparotomia mediana pré-umbilical sem achados relevantes (nada ou apenas ar). Pode ocorrer em casos de espasmo do íleo — clinicamente idêntico à obstrução por enterólito."},
+{q:"O protocolo ultrassonográfico flash na cólica equina tem:",opts:["3 janelas","5 janelas","8 janelas","12 janelas"],a:2,fb:"8 janelas: abdome ventral, gástrica, espleno-renal, terço médio esquerdo, duodenal, terço médio direito, tórax cranial ventral, distensão de alças de ID. Oferece diagnóstico presuntivo."},
+{q:"A gastroscopia (videoendoscopia digestiva) em equinos requer videoendoscópio de:",opts:["1 metro","2 metros","3 metros","5 metros"],a:2,fb:"3 metros para alcançar o estômago equino. Avalia lesões inflamatórias, ulcerações gastroduodenais e pesquisa de Helicobacter spp."},
+{q:"O espaço nefroesplênico encarcerado significa:",opts:["Ruptura do baço","Alça intestinal livre deslocada e apoiada sobre o ligamento nefroesplênico, palpável ao exame clínico","Torção do rim esquerdo","Compactação do ângulo esplênico"],a:1,fb:"Existe um espaço nefroesplênico com um ligamento. Se uma alça intestinal livre se deslocar e se apoiar sobre esse ligamento, pode levar à cólica — palpável durante o exame clínico."},
+{q:"Cólica em potros neonatos — causa específica mais comum:",opts:["Vólvulo do cólon maior","Retenção de mecônio","Timpanismo cecal","Deslocamento de abomaso"],a:1,fb:"Retenção de mecônio é a causa mais comum de cólica em potros neonatos."},
+{q:"A recorrência de casos de cólica em equinos está associada a:",opts:["Aumento do número de neurônios entéricos com o tempo","Redução do número de neurônios no plexo mesentérico da flexura pélvica e cólon dorsal direito, diminuindo a motilidade","Hipertrofia da musculatura lisa intestinal","Resistência adquirida a AINEs"],a:1,fb:"A recorrência de cólica reduz o número de neurônios no plexo mesentérico da flexura pélvica e cólon dorsal direito — diminui a motilidade e perpetua o ciclo de recidivas."},
+],
+flashcards:[
+{q:"O que é abdome agudo em equinos?",a:"Dor abdominal não traumática, súbita, de intensidade variável, que necessita de diagnóstico e conduta terapêutica imediata, cirúrgica ou clínica. <strong>Principal causa de morte em equinos</strong>.",warn:false},
+{q:"⚠️ Trânsito digestório total do equino — valor atualizado:",a:"<strong>36 a 56 horas</strong> (não 72-96h). Compartimentos muito segmentados — flexura pélvica é o ponto mais estreito.",warn:true},
+{q:"Capacidade gástrica do equino:",a:"<strong>12-18 litros</strong>. Se não exonerada via sonda em quadro obstrutivo, há risco de <strong>ruptura gástrica</strong>.",warn:false},
+{q:"Por que o equino não vomita?",a:"Trânsito unidirecional esôfago-estômago: <strong>centro do vômito rudimentar</strong> + ausência de prensa abdominal.",warn:false},
+{q:"Fator anatômico: intestino delgado e mesentério:",a:"Alças do ID soltas na cavidade, <strong>único ponto de fixação no topo do abdome</strong>, sobre mesentério muito desenvolvido → predispõe a ectopias, volvos, torções e hérnia inguinal.",warn:false},
+{q:"O que acontece com a dor quando o estômago se rompe?",a:"<strong>Cessa!</strong> Falsa melhora — o animal entra em colapso por peritonite séptica.",warn:true},
+{q:"Por que confinamento e dieta concentrada predispõem à cólica?",a:"Equino é gregário e pastejador contínuo (<strong>16-18h/dia</strong>). Em confinamento com dieta 2-3x/dia + estresse → maior predisposição. Vida livre raramente tem cólica.",warn:false},
+{q:"Por que água gelada pode causar cólica funcional?",a:"<strong>Espasmo de receptores intestinais</strong> + contração muscular → obstrução funcional (não mecânica).",warn:false},
+{q:"Compactação organizada vs não organizada:",a:"Organizada (enterólito, plástico) → <strong>cirúrgico</strong>. Não organizada (ingesta, areia, cascalho) → <strong>clínico</strong>, mais comum no inverno, retém na flexura pélvica.",warn:false},
+{q:"Valores normais — FC, FR, TPC, temperatura do equino:",a:"<strong>FC</strong>: 28-44 bpm | <strong>FR</strong>: 8-12 mrm | <strong>TPC</strong>: 1-2s | <strong>Temp</strong>: 37,5-38,5°C",warn:false},
+{q:"Prognóstico na cólica — FC:",a:"40-60 favorável | 60-80 reservado | 80-100 reservado a desfavorável | <strong>>100 desfavorável</strong>",warn:false},
+{q:"Prognóstico na cólica — FR:",a:"25-40 favorável | 40-65 reservado | <strong>>60 desfavorável</strong>",warn:false},
+{q:"⚠️ Febre na cólica pode indicar:",a:"<strong>Duodenojejunite proximal</strong> (enterite proximal) — diagnóstico diferencial importante a considerar.",warn:true},
+{q:"Critérios para encaminhamento CIRÚRGICO: (PROVA)",a:"1. Deterioração cardiovascular (↑FC, ↑TPC) | 2. Dor recidivante pós-analgesia | 3. <strong>Refluxo enterogástrico</strong> | 4. Distensão de ID na palpação | 5. Análise do líquido peritoneal",warn:false},
+{q:"'Salsichões pretos' na palpação transretal:",a:"Alças de <strong>ID distendidas por ar</strong> — achado patognomônico de obstrução de intestino delgado.",warn:false},
+{q:"Refluxo enterogástrico — o que indica?",a:"pH <strong>alcalino (6-8)</strong> = origem intestinal = obstrução intestinal ou clostridiose. Principal causa na rotina: obstrução → protocolo cirúrgico.",warn:false},
+{q:"Ausculta abdominal normal:",a:"<strong>1-2 borborigmos a cada 3-4 minutos</strong>. Permite avaliar sentido do movimento (mais aboral) e viabilidade intestinal.",warn:false},
+{q:"Protocolo ultrassonográfico flash — 8 janelas:",a:"Abdome ventral | Gástrica | Espleno-renal | Terço médio esq | Duodenal | Terço médio dir | Tórax cranial ventral | Distensão ID",warn:false},
+{q:"Abdome branco/inocente:",a:"Laparotomia mediana pré-umbilical sem achados (nada ou só ar) — <strong>espasmo do íleo</strong>. Clinicamente idêntico à obstrução por enterólito.",warn:false},
+{q:"Analgesia na cólica — AINEs:",a:"<strong>Flunixin meglumine</strong> (1ª escolha, efeito antitoxêmico), Dipirona sódica, Fenilbutazona, Cetoprofeno, Meloxicam.",warn:false},
+{q:"Analgesia na cólica — Opioides e alfa-2:",a:"Opioides: <strong>Butorphanol (turbogesic), Meperidina</strong>. Alfa-2: <strong>Xilazina, Detomidina/Dexmedetomidina</strong>.",warn:false},
+{q:"⚠️ Reposição volêmica no pós-operatório de cólica:",a:"<strong>SEMPRE iniciar com cristaloides</strong>. Coloides podem trazer sérios prejuízos — cólon é grande reservatório de água, afecções têm grave impacto na volemia.",warn:true},
+{q:"Espaço nefroesplênico encarcerado:",a:"Alça intestinal livre apoiada sobre o <strong>ligamento nefroesplênico</strong> → causa cólica, palpável ao exame clínico.",warn:false},
+{q:"Videolaparoscopia diagnóstica:",a:"Minimamente invasiva (3 pontos), com equino em <strong>apoio quadrupedal</strong>, após esgotar meios clínicos. Diferencia clínico de cirúrgico + biópsia.",warn:false},
+{q:"Gastroscopia em equinos requer:",a:"Videoendoscópio de <strong>3 metros</strong>. Avalia lesões inflamatórias, ulcerações gastroduodenais, Helicobacter spp.",warn:false},
+{q:"Cólica em potros — causa mais comum:",a:"<strong>Retenção de mecônio</strong>.",warn:false},
+{q:"⚠️ Por que a cólica recidiva em alguns equinos?",a:"<strong>Redução de neurônios</strong> no plexo mesentérico (flexura pélvica e cólon dorsal direito) → menor motilidade → perpetua recidivas.",warn:true},
+{q:"Diagnóstico de compactação na palpação transretal:",a:"Sílaba fecal comprimida → <strong>não sai água</strong>. Muco e estrias de sangue na luva.",warn:false},
+{q:"Sinais clínicos de dor abdominal no equino:",a:"Escavar o solo | Auto-auscultação | Sudorese (focal ou profusa) | Deitar/levantar repetidamente | Rolar | Atitude de micção | Gemer | Tremer | Distensão abdominal | <strong>Decúbito prudente</strong> (fora do horário habitual)",warn:false},
+{q:"Indicações da sondagem nasogástrica:",a:"Descompressão gástrica | Diagnóstico de obstrução esofágica | Diagnóstico de função intestinal | Administração de medicamentos | Avaliar refluxo enterogástrico",warn:false},
+]
+},
+locomotor:{
+questions:[
+{q:"O tendão difere do ligamento principalmente pela:",opts:["Maior vascularização","Quantidade de colágeno e padrão de organização das fibras","Presença de células musculares","Localização exclusivamente articular"],a:1,fb:"Tendão e ligamento têm estrutura histológica igual. O que os diferencia é a quantidade de colágeno e o padrão de organização das fibras."},
+{q:"A região do boleto é importante porque:",opts:["É onde ocorre a maioria das fraturas","É uma grande área de lesões em tendões e ligamentos","Tem a maior concentração de nervos sensitivos","É o local de inserção do tendão extensor digital"],a:1,fb:"A região do boleto é uma grande área de lesões em tendões e ligamentos. É onde estão o TFDS, TFDP, ligamento suspensor e ligamentos sesamóideos."},
+{q:"Na tendinite equina, as lesões são mais predominantes em:",opts:["Membros pélvicos","Membros torácicos","Igualmente distribuídas","Exclusivamente no carpo"],a:1,fb:"As lesões de tendinite são mais predominantes nos membros torácicos que nos pélvicos."},
+{q:"O principal exame para QUANTIFICAR a extensão de uma lesão tendínea é:",opts:["Radiografia","Termografia","Ultrassonografia","Bloqueio perineural"],a:2,fb:"Anamnese + exame físico = DIAGNÓSTICO. Ultrassonografia = QUANTIFICAR a lesão."},
+{q:"Na tendinite, por que o repouso passa de absoluto para relativo?",opts:["Para evitar atrofia muscular excessiva","Porque a movimentação passiva ajuda a realinhar as fibras de colágeno","Para manter o fluxo sanguíneo local","Porque o repouso absoluto aumenta a fibrose"],a:1,fb:"Movimentação passiva ajuda a realinhar as fibras durante a cicatrização desordenada."},
+{q:"O corticoide no tratamento de tendões e ligamentos:",opts:["Acelera a cicatrização e reduz a fibrose","Retarda a cicatrização e pode causar mineralização das estruturas","É o tratamento de primeira escolha","Promove regeneração do colágeno tipo I"],a:1,fb:"ATENÇÃO: corticoide RETARDA a cicatrização em tendões/ligamentos e pode levar a mineralização."},
+{q:"O PRP atua nas lesões tendíneas por:",opts:["Inibir diretamente a inflamação com corticoides endógenos","Liberar fatores de crescimento após degranulação das plaquetas","Aumentar o fluxo sanguíneo local por vasodilatação","Substituir o colágeno danificado por tecido fibroso"],a:1,fb:"PRP: degranulação libera fatores de crescimento → reepitelização, angiogênese, síntese de colágeno."},
+{q:"Na osteoartrite equina, articulações de muito impacto e POUCA mobilidade apresentam:",opts:["Evolução clínica rápida","Curso insidioso — lesões avançadas quando se manifesta","Maior risco de fratura","Resposta excelente ao ácido hialurônico"],a:1,fb:"Articulações de pouca mobilidade: curso insidioso. Grande mobilidade (boleto): animal dá sinal rapidamente."},
+{q:"Na sinovite, o que se observa ao exame físico?",opts:["Distensão da cápsula com aumento significativo de volume","Distensão do recesso articular","Crepitação à palpação","Aumento de temperatura sem edema"],a:1,fb:"Sinovite = distensão do RECESSO articular. Capsulite = distensão da CÁPSULA com aumento de volume."},
+{q:"Qual corticoide intra-articular deve ser evitado em animais susceptíveis a crises metabólicas?",opts:["Metilprednisolona","Betametasona","Triancinolona","Dexametasona"],a:2,fb:"Triancinolona: poder condroprotetor comprovado. EVITAR em susceptíveis a crises metabólicas — risco de laminite."},
+{q:"A Metilprednisolona intra-articular deve ser evitada em:",opts:["Animais jovens e articulações de alta amplitude de movimento","Animais idosos com osteoartrose avançada","Articulações do boleto","Cavalo com laminite crônica estabilizada"],a:0,fb:"Metilprednisolona = corticoide de depósito. EVITAR em animais jovens e articulações de alta amplitude."},
+{q:"O Legend (AH sistêmico EV) é administrado com o protocolo:",opts:["1 frasco EV, 1x/semana, 4 semanas consecutivas","1 aplicação IM a cada 4 dias, total de 7 doses","1 dose IM, 1x/semana, total de 4 doses","Injeção intra-articular a cada 7-10 dias, 3 tratamentos"],a:0,fb:"Legend: 1 frasco EV, 1x/semana, 4 semanas consecutivas. Manutenção: 1 aplicação mensal."},
+{q:"O IRAP é usado na OA porque:",opts:["É um corticoide de longa duração","Bloqueia receptores da interleucina 1b, impedindo a cascata inflamatória","Aumenta a produção de líquido sinovial","Estimula a proliferação de condrócitos"],a:1,fb:"IRAP = proteína antagonista dos receptores da interleucina 1b. Protocolo: a cada 7-10 dias, total de 3 tratamentos."},
+{q:"A Terapia Shockwave é especialmente efetiva em:",opts:["Lesões de menisco femuro-tibial","Capsulite e dores de garupa; ideal para quartelas e curvilhões","Laminite aguda","Tendinite do TFDS em fase aguda"],a:1,fb:"Shockwave: efetivo em capsulite e dores de garupa. Ideal para quartelas e curvilhões."},
+{q:"Na lombalgia equina, fasciculações musculares são anormais quando:",opts:["Presentes em qualquer local após estimulação","Superiores a 2 segundos ou distantes do ponto de estimulação","Bilaterais e simétricas","Acompanhadas de claudicação"],a:1,fb:"Fasciculações >2 segundos OU distantes do ponto de estimulação = anormalidade."},
+{q:"Melhor método diagnóstico para ligamento supraespinhal e discos intervertebrais:",opts:["Radiografia","Cintilografia","Ultrassonografia","Termografia isolada"],a:2,fb:"Ultrassonografia = melhor técnica. Termografia é eficiente quando associada à USG."},
+{q:"Na acupuntura para lombalgia crônica, o resultado é de:",opts:["20% de recuperação após 4 semanas","50% de recuperação após 6 semanas","75% de recuperação após 8 semanas","90% de recuperação após 12 semanas"],a:2,fb:"75% de recuperação após 8 semanas de acupuntura."},
+{q:"A laminite é definida como:",opts:["Fratura da terceira falange por trauma","Inflamação das lâminas do casco com descolamento entre derme e epiderme","Infecção bacteriana do casco por anaerôbios","Deformação da muralha por crescimento desordenado"],a:1,fb:"Laminite = inflamação das lâminas do casco com descolamento entre lâmina dérmica e epidérmica."},
+{q:"As 3 vias para a laminite são:",opts:["Infecciosa, tóxica e metabólica","Traumática, inflamatória e endocrinopática","Vascular, nervosa e metabólica","Bacteriana, viral e fúngica"],a:1,fb:"3 vias: TRAUMÁTICA, INFLAMATÓRIA e ENDOCRINOPÁTICA."},
+{q:"Na escala de Obel grau 4, o animal:",opts:["Eleva o casco repetidamente e apresenta claudicação ao trote","Eleva a cabeça ao caminhar e joga os anteriores para frente","Move-se com dificuldade e resiste a elevar membro","Recusa-se a mover, tende ao decúbito e responde mal à analgesia"],a:3,fb:"Obel grau 4 = recusa-se a mover, tende ao decúbito. Beira o sacrifício e responde mal à analgesia."},
+{q:"A rotação da terceira falange na laminite é causada por:",opts:["Excesso de peso do animal sobre o casco","Perda de conexão laminar + tração do tendão flexor digital profundo","Infecção bacteriana da lâmina dérmica","Mineralização do ligamento colateral"],a:1,fb:"Rotação = perda de conexão laminar + tração contínua do tendão FDP."},
+{q:"Prognóstico radiológico da laminite com rotação de até 5° é:",opts:["Desfavorável para qualquer atividade","Reservado para reprodução","Favorável para recuperação atlética","Desfavorável para esporte, favorável para reprodução"],a:2,fb:"Até 5° = FAVORÁVEL para esporte. Até 11° = reservado. >11° = desfavorável para esporte."},
+{q:"Na laminite aguda, a crioterapia deve ser feita:",opts:["Com gelo intermitente por 10 min a cada hora","Abaixo de 10°C continuamente por pelo menos 48 horas","Com água fria por 30 minutos, 2x/dia","Com neve apenas na fase prodrômica"],a:1,fb:"Crioterapia: ABAIXO de 10°C, CONTINUAMENTE, por pelo menos 48 horas."},
+{q:"A síndrome do navicular acomete mais frequentemente:",opts:["Potros em fase de crescimento","Cavalos jovens de corrida","Cavalos velhos de hípica, por traumas crônicos","Éguas em lactação"],a:2,fb:"Cavalos velhos, traumas crônicos. Mais em cavalos de hípica."},
+{q:"A pododermatite exsudativa da ranilha é tratada com:",opts:["Cirurgia de debridamento amplo","Higiene e medicação tópica adstringente (ácido pícrico, sulfato de cobre, alcatrão, formol)","Antibiótico sistêmico de largo espectro","Ferrageamento corretivo imediato"],a:1,fb:"Ranilha podre: higiene + medicação tópica adstringente."},
+{q:"A heparina sódica em equinos tem como efeito adverso importante:",opts:["Hipercoagulabilidade","Anemia e queda do hematócrito por causar agregação plaquetária","Hipertensão arterial","Insuficiência renal aguda"],a:1,fb:"Heparina em equinos → agregação plaquetária → anemia + queda do hematócrito."},
+{q:"Na laminite crônica, a tenotomia do FDP:",opts:["É contraindicada em todos os casos","É sempre o primeiro procedimento","Depende do momento certo — indicada em casos selecionados","É realizada para prevenir a rotação da falange"],a:2,fb:"Tenotomia do FDP: depende do momento certo. Não é indicação universal."},
+{q:"O ferrageamento corretivo na laminite crônica inclui:",opts:["Ferradura comum sem modificações","Ferraduras de coração, invertida, Lily pad, com 18° de elevação e tamancos","Apenas casqueamento com redução das pinças","Remoção total da muralha"],a:1,fb:"Ferrageamento: coração, invertida, Lily pad, 18° de elevação, tamancos."},
+{q:"A metionina é usada na laminite crônica para:",opts:["Controlar a dor","Reduzir a inflamação laminar","Promover a queratinização (10g/dia PO)","Aumentar a circulação digital"],a:2,fb:"Metionina 10g/dia VO + biotina = queratinização do casco."},
+{q:"Na raça crioula, por que a laminite é mais frequente?",opts:["Por conformação do casco diferente","Por alta conversão alimentar, facilitando síndrome metabólica","Por predisposição genética à endotoxemia","Por não ter lâminas dérmica e epidérmica"],a:1,fb:"Alta conversão alimentar → síndrome metabólica → laminite endocrinopática."},
+{q:"Na osteoartrite, qual achado radiológico é considerado TARDIO, ocorrendo após a agressão à cartilagem já ter acontecido?",opts:["Esclerose óssea subcondral","Osteófito","Anquilose completa","Mineralização de partes moles"],a:1,fb:"O osteófito é um achado radiológico TARDIO — a agressão à cartilagem acontece ANTES de sua visualização no exame. Por isso a ausência de osteófitos não exclui osteoartrite inicial."},
+{q:"A anquilose em uma articulação com osteoartrite representa:",opts:["Processo patológico que deve sempre ser evitado com tratamento agressivo","Fusão articular que, em articulações de pequena mobilidade, traz mais conforto ao reduzir a dor","Infecção secundária da membrana sinovial","Ruptura completa dos ligamentos colaterais"],a:1,fb:"Anquilose = fusão das superfícies articulares. Em articulações de PEQUENA mobilidade, é uma tendência natural de estabilização que reduz o movimento e a dor, trazendo mais conforto ao animal — por isso pode ser buscada terapeuticamente (artrodese)."},
+{q:"A esclerose óssea subcondral na osteoartrite caracteriza-se por:",opts:["Perda de densidade óssea com aspecto mais esponjoso","Osso subcondral mais compacto, com aumento da densidade óssea","Fragmentação do osso subcondral em múltiplos fragmentos","Necrose avascular do osso subcondral"],a:1,fb:"Esclerose óssea subcondral: o osso deixa de ter aspecto esponjoso e passa a ser mais compacto — aumento da densidade óssea, visível radiograficamente como maior radiopacidade."},
+{q:"O fragmento osteocondral livre como causa de osteoartrite:",opts:["É sempre assintomático e sem repercussão clínica","É uma pequena fratura que mantém a inflamação no local, frequentemente na crista sagital do metacarpo/metatarso","Ocorre exclusivamente em potros neonatos","Indica sempre infecção bacteriana articular"],a:1,fb:"Fragmento osteocondral livre: pequena fratura que mantém a inflamação local — possível causa de osteoartrite. Muitas vezes localizado na crista sagital do metacarpo ou metatarso."},
+{q:"Na fisiopatogenia da osteoartrite, a sequência correta de eventos é:",opts:["Osteófito → inflamação → degradação da cartilagem","Inflamação celular → liberação de enzimas e radicais livres → perda de viscosidade do líquido sinovial → degradação da cartilagem","Anquilose → esclerose → inflamação","Fratura → osteomielite → artrite"],a:1,fb:"Sequência: inflamação celular → liberação de substâncias (radicais livres, enzimas como hialuronidase) → líquido sinovial perde viscosidade → perde capacidade de lubrificação → dano mecânico somado ao dano enzimático → degradação progressiva da cartilagem."},
+{q:"A ressonância magnética no diagnóstico de osteoartrite tem a vantagem de:",opts:["Ser o exame mais barato disponível","Detectar edema ósseo antes do aparecimento dos osteófitos, permitindo diagnóstico precoce","Substituir completamente a necessidade de exame físico","Ser usada exclusivamente em fraturas articulares"],a:1,fb:"RNM: diagnóstico precoce — detecta o edema ósseo subcondral ANTES do aparecimento dos osteófitos, que são um achado tardio no RX."}],
+flashcards:[
+{q:"O que diferencia tendão de ligamento?",a:"Estrutura histológica IGUAL. O que os diferencia é a <strong>quantidade de colágeno e o padrão de organização das fibras</strong>.",warn:false},
+{q:"Por que tendão/ligamento demora para cicatrizar?",a:"<strong>Menor irrigação sanguínea</strong> → fibras desorganizadas na cicatrização (nós) → extremidade frágil.",warn:false},
+{q:"Sinais clínicos da tendinite:",a:"<strong>Claudicação, edema, aumento de temperatura local, dor à palpação e abaulamento</strong>. Mais frequente nos membros torácicos.",warn:false},
+{q:"Diagnóstico da tendinite:",a:"Anamnese + exame físico = <strong>diagnóstico</strong>. Ultrassonografia = <strong>quantificar</strong>.",warn:false},
+{q:"Por que repouso na tendinite vai de absoluto para relativo?",a:"<strong>Movimentação passiva ajuda a realinhar as fibras</strong> de colágeno durante a cicatrização desordenada.",warn:false},
+{q:"Tratamento convencional da tendinite:",a:"Repouso | <strong>Crioterapia</strong> na fase aguda | Massagens | AINEs (fenilbutazona, meloxicam, firocoxibe) | Ferrageamento corretivo",warn:false},
+{q:"PRP na tendinite:",a:"Degranulação das plaquetas → <strong>fatores de crescimento</strong> → reepitelização, angiogênese, síntese de colágeno.",warn:false},
+{q:"Células-tronco na tendinite:",a:"Origem: <strong>tecido adiposo ou medula óssea</strong>. Imunomoduladoras e regenerativas.",warn:false},
+{q:"Corticoide em tendões/ligamentos:",a:"<strong>Retarda a cicatrização</strong> e pode causar <strong>mineralização das estruturas</strong>.",warn:true},
+{q:"Diferença entre sinovite e capsulite:",a:"<strong>Sinovite</strong>: distensão do RECESSO articular. <strong>Capsulite</strong>: distensão da CÁPSULA com aumento de volume.",warn:false},
+{q:"O que é a osteoartrite?",a:"Processo <strong>degenerativo e irreversível</strong> da cartilagem. Tratamentos para <strong>estacionar</strong>, não recuperar.",warn:false},
+{q:"Corticoides intra-articulares na OA:",a:"<strong>Triancinolona</strong>: condroprotetora, evitar na laminite. <strong>Metilprednisolona</strong>: depósito, evitar em jovens/alta amplitude. <strong>Betametasona</strong>: efetiva com preparo asséptico.",warn:false},
+{q:"Contraindicações dos corticoides intra-articulares:",a:"Crises metabólicas | injúrias de partes moles | <strong>lesões de menisco femuro-tibial</strong>.",warn:true},
+{q:"IRAP — mecanismo e protocolo:",a:"Antagonista dos receptores da <strong>IL-1b</strong> → bloqueia cascata inflamatória. Protocolo: 3 tratamentos a cada 7-10 dias.",warn:false},
+{q:"Legend (AH EV) — protocolo:",a:"<strong>1 frasco EV, 1x/semana, 4 semanas</strong>. Manutenção: 1 aplicação mensal.",warn:false},
+{q:"Adequan (PS-GAGs) — protocolo:",a:"<strong>1 aplicação IM a cada 4 dias, total de 7 doses</strong>. Manutenção: 1-2x/ano.",warn:false},
+{q:"Shockwave na OA:",a:"<strong>Efetivo em capsulite e dores de garupa</strong>. Ideal para quartelas e curvilhões.",warn:false},
+{q:"Lombalgia equina — enfermidades comuns:",a:"Desmites do <strong>ligamento supraespinhoso</strong>, miosites, lesões dos discos intervertebrais.",warn:false},
+{q:"Exame físico do dorso — 4 etapas:",a:"<strong>Inspeção</strong> | <strong>Palpação</strong> | <strong>Mobilização</strong> (flexões, rotação) | <strong>Movimento</strong> (passo, trote, galope)",warn:false},
+{q:"Fasciculações musculares no dorso — quando anormais?",a:"Quando superiores a <strong>2 segundos</strong> ou <strong>distantes do ponto de estimulação</strong>.",warn:true},
+{q:"Laminite — definição:",a:"Inflamação das lâminas do casco com <strong>descolamento entre lâmina dérmica e epidérmica</strong>.",warn:false},
+{q:"3 vias para a laminite:",a:"<strong>Traumática</strong> | <strong>Inflamatória</strong> | <strong>Endocrinopática</strong>",warn:false},
+{q:"Escala de Obel — 4 graus:",a:"<strong>1</strong>: eleva casco | <strong>2</strong>: joga anteriores | <strong>3</strong>: dificuldade de movimento | <strong>4</strong>: recusa mover, decúbito, responde mal à analgesia",warn:false},
+{q:"Fases da laminite:",a:"<strong>Prodrômica</strong>: casco quente, pulso | <strong>Aguda</strong>: até 72h | <strong>Subaguda</strong>: remissão | <strong>Crônica</strong>: >72h ou deslocamento",warn:false},
+{q:"Rotação vs afundamento da 3ª falange:",a:"<strong>Rotação</strong>: perda laminar + tração do FDP. <strong>Afundamento</strong>: peso + compressão da sola. Ambos → dor intensa.",warn:false},
+{q:"Prognóstico radiológico da laminite:",a:"<strong>Até 5°</strong>: favorável | <strong>Até 11°</strong>: reservado | <strong>>11°</strong>: desfavorável para esporte",warn:false},
+{q:"Crioterapia na laminite aguda:",a:"<strong>Abaixo de 10°C</strong>, CONTINUAMENTE, por pelo menos <strong>48 horas</strong>.",warn:false},
+{q:"Tratamento da laminite crônica:",a:"AINEs (firocoxibe) | Tenotomia do FDP (momento certo) | Ferrageamento corretivo | <strong>Metionina 10g/dia + biotina</strong>",warn:false},
+{q:"Síndrome do navicular:",a:"Cavalos velhos, traumas crônicos. Mais em <strong>cavalos de hípica</strong>. Diagnóstico: bloqueio do nervo digital + skyline do sesamóide distal.",warn:false},
+{q:"Ranilha podre:",a:"Higiene + medicação tópica adstringente: <strong>ácido pícrico, sulfato de cobre, alcatrão, formol</strong>.",warn:false},
+{q:"Osteoartrite — existe cura?",a:"<strong>NÃO</strong>. Irreversível. Objetivo: estacionar a progressão. Nas articulações de PEQUENA mobilidade, a <strong>artrodese</strong> promove conforto.",warn:true},
+{q:"Laminite na raça crioula:",a:"Alta conversão alimentar → <strong>síndrome metabólica</strong> → laminite endocrinopática.",warn:true},
+{q:"Heparina em equinos:",a:"Causa <strong>agregação plaquetária</strong> → anemia. Usada pela resposta anti-inflamatória.",warn:true},
+{q:"⚠️ Osteófito como achado radiológico:",a:"É um achado <strong>TARDIO</strong> — a agressão à cartilagem acontece ANTES de aparecer no RX. Ausência de osteófito não exclui OA inicial.",warn:true},
+{q:"Anquilose na osteoartrite:",a:"<strong>Fusão das superfícies articulares</strong>. Em articulações de PEQUENA mobilidade, reduz dor e traz mais conforto — pode ser buscada (artrodese).",warn:false},
+{q:"Esclerose óssea subcondral:",a:"Osso subcondral fica <strong>mais compacto</strong> (perde aspecto esponjoso) → aumento da densidade óssea → maior radiopacidade no RX.",warn:false},
+{q:"Fragmento osteocondral livre:",a:"Pequena fratura que <strong>mantém a inflamação local</strong> — possível causa de OA. Frequente na crista sagital do metacarpo/metatarso.",warn:false},
+{q:"Sequência fisiopatogênica da osteoartrite:",a:"Inflamação celular → liberação de enzimas/radicais livres → <strong>líquido sinovial perde viscosidade</strong> → perde lubrificação → dano mecânico + enzimático → degradação da cartilagem.",warn:false},
+{q:"Vantagem da ressonância magnética na OA:",a:"Detecta <strong>edema ósseo antes dos osteófitos</strong> → diagnóstico precoce, quando o RX ainda estaria normal.",warn:false},
+{q:"4 alterações patológicas da osteoartrite:",a:"<strong>1)</strong> Degeneração da cartilagem | <strong>2)</strong> Esclerose óssea subcondral | <strong>3)</strong> Instabilidade articular | <strong>4)</strong> Osteofitose",warn:false}
+]
+},
+metabolico:{
+questions:[
+{q:"A Síndrome Metabólica Equina (SME) tem como sinônimos:",opts:["Doença de Addison, Hiperadrenocorticismo, Síndrome de Conn","Desregulação insulínica, Pseudo-síndrome de Cushing, Síndrome X","Hipertireoidismo, Diabetes insipidus, Síndrome de Fanconi","Hipotireoidismo, Síndrome de Cushing central, Diabetes mellitus"],a:1,fb:"SME = Desregulação insulínica / Pseudo-síndrome de Cushing / Síndrome de Cushing Periférica / Síndrome X / Síndrome da refratariedade à insulina."},
+{q:"A apresentação clínica clássica da SME inclui:",opts:["Hirsutismo, poliúria e polidipsia","Obesidade, adiposidade regional e laminite","Emagrecimento, atrofia muscular e infecções recorrentes","Hiperhidrose, letargia e feridas de difícil cicatrização"],a:1,fb:"SME: obesidade + adiposidade regional + laminite. Esses são os 3 pilares."},
+{q:"Quais raças têm predisposição genética à SME?",opts:["PSI, Quarto de Milha e Lusitano","Pôneis Welsh, Shetland, Haflinger, Fjorde, Crioulo, Morgan, Árabe","Mangalarga, Bretão e Percheron","Apenas pôneis e animais miniatura"],a:1,fb:"Pôneis Welsh, Shetland, Dartmoor, Haflinger, Fjorde + cavalos Crioulo, Morgan, Saddlebred, Warmblood, Árabe, Quarto de Milha, Tennessee Walker e Mini Horses."},
+{q:"O principal mecanismo fisiopatológico da laminite na SME é:",opts:["Hipocortisolemia levando a vasodilatação laminar","Hiperinsulinemia causando desregulação do citoesqueleto e falha na aderência celular lamelar","Hiperglicemia direta causando necrose das lamelas","Hipotireoidismo levando a acúmulo de gordura na derme"],a:1,fb:"SME → hiperinsulinemia → desregulação do citoesqueleto → falha na aderência celular → separação lamelar."},
+{q:"O diagnóstico definitivo da SME baseia-se em:",opts:["Apenas avaliação clínica da obesidade","Dosagem de insulina basal e/ou teste de supressão por dexametasona","Dosagem de ACTH plasmático","Ultrassonografia das deposições de gordura"],a:1,fb:"Diagnóstico da SME: dosagem de insulina em jejum (hiperinsulinemia). Diferencial com PPID: dosagem de ACTH."},
+{q:"O tratamento da SME inclui como medida PRIMÁRIA:",opts:["Mesilato de pergolide 2mg/dia","Restrição calórica e aumento gradual do exercício físico","Corticoterapia sistêmica","Bromocriptina intramuscular"],a:1,fb:"SME: restrição calórica + aumento gradual do exercício + manejo do pasto (evitar frutanos de primavera)."},
+{q:"A PPID é também conhecida como:",opts:["Doença de Addison equina","Síndrome de Cushing equina","Síndrome metabólica equina","Diabetes insipidus equina"],a:1,fb:"PPID = Síndrome de Cushing equina. Doença degenerativa dos neurônios dopaminérgicos associada à idade."},
+{q:"Qual é a predisposição da PPID?",opts:["Potros até 2 anos de idade","Equinos idosos e pôneis","Éguas gestantes","Cavalos de corrida em treinamento intenso"],a:1,fb:"PPID acomete principalmente equinos idosos e pôneis."},
+{q:"O hirsutismo é sinal PATOGNOMÔNICO de:",opts:["SME","PPID","Hipotireoidismo","Deficiência de GH"],a:1,fb:"Hirsutismo = sinal patognomônico de PPID. Pelagem longa e encaracolada que não cai na muda."},
+{q:"A fisiopatologia da PPID envolve:",opts:["Excesso de dopamina hipotalâmica inibindo a pars intermedia","Deficiência de dopamina hipotalâmica levando à hipersecreção de POMC e derivados","Excesso de CRH com inibição de ACTH","Atrofia da pars distalis com hipofunção cortical"],a:1,fb:"PPID: degeneração dos neurônios dopaminérgicos → perda da inibição da pars intermedia → hipersecreção de POMC e derivados (ACTH, alfa-MSH, beta-endorfinas)."},
+{q:"O exame de escolha para diagnóstico da PPID é:",opts:["Teste de supressão por dexametasona","Dosagem de ACTH endógeno plasmático","Teste de estimulação com ACTH sintético","Dosagem de cortisol urinário"],a:1,fb:"Dosagem de ACTH endógeno plasmático = exame de escolha. Atenção: variação sazonal — valores maiores no outono."},
+{q:"O tratamento de primeira linha para PPID é:",opts:["Ciproheptadina","Bromocriptina","Mesilato de pergolide","Mitotano"],a:2,fb:"Mesilato de pergolide = agonista dopaminérgico = tratamento de primeira linha para PPID. Dose: 2mg/dia VO."},
+{q:"A laminite endocrinopática apresenta como sinal característico:",opts:["Episódio agudo claro com dor intensa","Anéis de crescimento divergentes na muralha sem necessariamente episódio agudo","Descolamento somente do membro torácico direito","Ausência de deslocamento da terceira falange"],a:1,fb:"Laminite endocrinopática: anéis de crescimento divergentes na muralha, deslocamento de 3ª falange à radiografia, sem episódio agudo identificável necessariamente."},
+{q:"O manejo nutricional da SME deve incluir:",opts:["Dieta rica em frutanos para estimular a microbiota","Restrição de carboidratos não estruturais, feno de baixo CNE, sem pasto rico","Suplementação de concentrado energético","Aumento do consumo de silagem"],a:1,fb:"SME: feno com <10% de CNE, sem pastagem de primavera (rica em frutanos), sem frutas, melaço ou milho."},
+{q:"A pontuação de condição corporal (ECC) na SME deve ser:",opts:["Entre 1 e 3 (magro)","Maior ou igual a 7 (obeso)","Exatamente 5 (ideal)","Entre 4 e 5"],a:1,fb:"ECC maior ou igual a 7 (escala de 9) = critério diagnóstico de obesidade na SME."},
+
+{q:"O teste de triagem inicial para diagnóstico da SME consiste em:",opts:["Dosagem de cortisol salivar","Determinação da concentração de insulina plasmática basal","Teste de estimulação com TRH","Dosagem de T4 livre"],a:1,fb:"Teste de triagem: determinação da concentração de insulina plasmática, para detecção de resistência à insulina e hiperinsulinemia."},
+{q:"No Teste de Açúcar Oral / Tolerância à Glicose Oral para SME, o procedimento é:",opts:["Aplicação IV de insulina e monitorização da glicemia","Coleta basal, administração de xarope de glicose VO, e novas coletas para avaliar glicose/insulina","Dosagem única de glicemia em jejum de 24h","Administração de dexametasona IM e coleta após 4h"],a:1,fb:"Teste de Açúcar Oral: coleta de sangue basal → administração de xarope de glicose por via oral → novas amostras para avaliação de glicose e/ou insulina."},
+{q:"O Teste Combinado de Glicose e Insulina Intravenoso avalia:",opts:["Apenas a função renal do animal","A capacidade do organismo de remover a glicose da circulação e a sensibilidade dos tecidos à insulina","A função hepática isoladamente","A resposta inflamatória sistêmica"],a:1,fb:"Teste combinado: administração IV de glicose seguida de insulina → avalia a capacidade de remoção da glicose da circulação e a sensibilidade tecidual à insulina."},
+{q:"O Teste de Tolerância Insulínica para SME consiste em:",opts:["Administração IV de insulina com monitorização da redução da glicemia ao longo do tempo","Administração oral de glicose apenas","Dosagem única de insulina em jejum","Teste de supressão com dexametasona"],a:0,fb:"Teste de tolerância insulínica: administração IV de insulina → monitora-se a redução da glicemia ao longo do tempo → avalia diretamente a sensibilidade à insulina."},
+{q:"Qual fármaco usado no tratamento da SME atua aumentando a taxa metabólica para acelerar o emagrecimento?",opts:["Cloridrato de Metformina","Levotiroxina sódica","Velagliflozina","Mesilato de pergolide"],a:1,fb:"Levotiroxina sódica: aumenta a taxa metabólica e acelera o emagrecimento — usada no tratamento medicamentoso da SME, associada a dieta e exercício."},
+{q:"O Cloridrato de Metformina no tratamento da SME tem como ação:",opts:["Bloquear receptores de insulina","Fazer com que a glicose excedente seja eliminada, melhorando o controle glicêmico","Suprimir a secreção de ACTH","Promover queratinização do casco"],a:1,fb:"Cloridrato de Metformina: faz com que a glicose seja eliminada, ajudando no controle metabólico da SME."},
+{q:"Velagliflozina e Canagliflozina são fármacos da classe dos:",opts:["Agonistas dopaminérgicos","Inibidores de SGLT2, que promovem excreção urinária de glicose","Antagonistas de interleucina","Beta-bloqueadores"],a:1,fb:"Velagliflozina/Canagliflozina: inibidores de SGLT2 (cotransportador sódio-glicose tipo 2), promovendo excreção urinária de glicose — opção terapêutica mais recente para SME refratária."},
+{q:"A lipotoxicidade na fisiopatologia da SME pode levar a:",opts:["Hipertrofia muscular compensatória","Acúmulo de lipídio intracelular e produção de mediadores inflamatórios, podendo causar lipidose hepática","Aumento da síntese de colágeno tipo I","Redução da produção de adipocinas"],a:1,fb:"Lipotoxicidade: acúmulo de lipídio intracelular + mediadores inflamatórios → pode ocasionar lipidose hepática."},
+{q:"As adipocinas envolvidas na fisiopatologia da SME incluem:",opts:["Apenas insulina e glucagon","Leptina e adiponectina, aumentadas em animais resistentes à insulina","Apenas cortisol e ACTH","Somente hormônio do crescimento"],a:1,fb:"Adipocinas: aumento da concentração de leptina e adiponectina em animais resistentes à insulina, contribuindo para a desregulação metabólica."}],
+flashcards:[
+{q:"Sinônimos da SME:",a:"Desregulação insulínica | Pseudo-síndrome de Cushing | <strong>Síndrome X</strong> | Síndrome da refratariedade à insulina",warn:false},
+{q:"Tríade clínica da SME:",a:"<strong>Obesidade</strong> + <strong>Adiposidade regional</strong> + <strong>Laminite</strong>",warn:false},
+{q:"Raças predispostas à SME:",a:"Pôneis Welsh, Shetland, Dartmoor, Haflinger, Fjorde | Cavalos: <strong>Crioulo, Morgan, Árabe, Warmblood, Quarto de Milha, Tennessee Walker, Mini Horses</strong>",warn:false},
+{q:"Fisiopatologia da laminite na SME:",a:"Hiperinsulinemia → desregulação do citoesqueleto → <strong>falha na aderência celular</strong> → separação lamelar.",warn:false},
+{q:"Diagnóstico da SME:",a:"ECC ≥7 + <strong>dosagem de insulina basal</strong> (hiperinsulinemia em repouso). Diferencial com PPID: dosagem de ACTH.",warn:false},
+{q:"Tratamento da SME:",a:"<strong>Restrição calórica</strong> + exercício gradual + manejo do pasto (evitar frutanos de primavera).",warn:false},
+{q:"Manejo nutricional na SME:",a:"Feno com <strong><10% de CNE</strong> | Sem pastagem de primavera | Sem frutas, melaço, milho",warn:false},
+{q:"O que é PPID?",a:"<strong>Disfunção da Pars Intermedia da Pituitária</strong> = doença degenerativa dos neurônios dopaminérgicos associada à <strong>idade</strong>.",warn:false},
+{q:"Predisposição da PPID:",a:"<strong>Equinos idosos</strong> e <strong>pôneis</strong>.",warn:false},
+{q:"Fisiopatologia da PPID:",a:"Degeneração dos neurônios dopaminérgicos → perda de inibição da pars intermedia → <strong>hipersecreção de POMC</strong> e derivados (ACTH, alfa-MSH, beta-endorfinas).",warn:false},
+{q:"Sinais clínicos da PPID:",a:"<strong>Hirsutismo</strong> (patognomônico) | Laminite | Emagrecimento e atrofia muscular | <strong>Poliúria e polidipsia</strong> | Infecções recorrentes | Feridas de difícil cicatrização | Letargia",warn:false},
+{q:"Hirsutismo é patognomônico de qual doença?",a:"<strong>PPID</strong> (pelagem longa e encaracolada que não cai na muda sazonal).",warn:true},
+{q:"Exame de escolha para diagnóstico da PPID:",a:"<strong>Dosagem de ACTH endógeno plasmático</strong>. Atenção: variação sazonal — maiores valores no outono.",warn:false},
+{q:"Tratamento de 1ª linha da PPID:",a:"<strong>Mesilato de pergolide</strong> (agonista dopaminérgico) — 2mg/dia VO.",warn:false},
+{q:"Outros tratamentos da PPID:",a:"Ciproheptadina | Bromocriptina | Mitotano | Trilostano",warn:false},
+{q:"Diferença clínica SME vs PPID:",a:"<strong>SME</strong>: obeso, jovem/adulto, insulinorresistente. <strong>PPID</strong>: idoso, hirsutismo, atrofia muscular, PU/PD. Podem coexistir.",warn:true},
+{q:"Laminite endocrinopática — sinais:",a:"Anéis de crescimento <strong>divergentes</strong> | Deslocamento de 3ª falange | Sinais de SME ou PPID | Sem episódio agudo necessário.",warn:false},
+{q:"ECC na SME:",a:"<strong>ECC ≥7</strong> (escala de 9) = critério diagnóstico de obesidade.",warn:false},
+{q:"4 testes diagnósticos da SME:",a:"<strong>1) Teste de triagem</strong> (insulina basal) | <strong>2) Açúcar Oral/Glicose Oral</strong> | <strong>3) Glicose+Insulina IV combinado</strong> | <strong>4) Tolerância Insulínica</strong>",warn:false},
+{q:"Teste de Açúcar Oral — como funciona?",a:"Coleta basal → <strong>xarope de glicose VO</strong> → novas coletas para avaliar glicose/insulina.",warn:false},
+{q:"Teste Combinado Glicose+Insulina IV — o que avalia?",a:"Capacidade de <strong>remover glicose da circulação</strong> + sensibilidade tecidual à insulina.",warn:false},
+{q:"Teste de Tolerância Insulínica:",a:"Insulina IV → monitora <strong>redução da glicemia</strong> ao longo do tempo → avalia sensibilidade à insulina diretamente.",warn:false},
+{q:"Tratamento medicamentoso da SME:",a:"<strong>Levotiroxina sódica</strong> (↑metabolismo) | <strong>Metformina</strong> (elimina glicose) | <strong>Velagliflozina/Canagliflozina</strong> (inibidores SGLT2, excreção urinária de glicose)",warn:false},
+{q:"⚠️ Velagliflozina/Canagliflozina — mecanismo:",a:"<strong>Inibidores de SGLT2</strong> → promovem excreção urinária de glicose. Opção para SME refratária ao tratamento convencional.",warn:true},
+{q:"Lipotoxicidade na SME:",a:"Acúmulo de lipídio intracelular + mediadores inflamatórios → pode causar <strong>lipidose hepática</strong>.",warn:false},
+{q:"Adipocinas na fisiopatologia da SME:",a:"<strong>Leptina e adiponectina</strong> aumentadas em animais resistentes à insulina → desregulação metabólica.",warn:false}
+]
+},
+ruminantes:{
+questions:[
+{q:"A indigestão simples em ruminantes é causada por:",opts:["Invasão bacteriana do rúmen por clostrídios","Alteração quantitativa e qualitativa do conteúdo ruminal por mudança brusca de dieta","Deficiência de cobre e selênio na dieta","Infecção viral do epitélio ruminal"],a:1,fb:"Indigestão simples = alteração quantitativa e qualitativa do conteúdo ruminal. Causas: mudança brusca de dieta, alimentos indigestos."},
+{q:"O tratamento da indigestão simples inclui:",opts:["Antibiótico sistêmico de largo espectro","Correção da dieta, propionato de sódio 90g/dia por 3 dias e transfaunação","Cirurgia ruminal de emergência","Fluidoterapia IV intensiva com NaCl 7,5%"],a:1,fb:"Indigestão simples: correção da dieta + propionato de sódio 90g/dia por 3 dias + transfaunação (1-5L de líquido ruminal de animal saudável) + melaço + levedura."},
+{q:"A compactação ruminal é causada por:",opts:["Timpanismo por gás de fermentação anaeróbia","Acúmulo de material fibroso indigestível formando massa compacta e firme","Torção do rúmen no eixo longitudinal","Obstrução do retículo por corpo estranho metálico"],a:1,fb:"Compactação ruminal = fibra vegetal lignificada que não é degradada pelos microrganismos → massa compacta. Causa: forragens lignificadas de baixa qualidade."},
+{q:"A acidose ruminal lática aguda (ALR) tem pH ruminal:",opts:["Entre 6,0 e 6,5","Entre 5,0 e 5,5","Abaixo de 5,0","Acima de 7,0"],a:2,fb:"ALR = pH ABAIXO de 5,0. Forma grave, alterações sistêmicas severas, pode levar à morte."},
+{q:"A acidose ruminal subaguda (ARAGCC) tem pH ruminal:",opts:["Abaixo de 5,0","Entre 5,0 e 5,5","Entre 5,5 e 6,0","Acima de 6,5"],a:1,fb:"ARAGCC = pH entre 5,0 e 5,5. Forma intermediária, impacta significativamente a produção."},
+{q:"Qual das seguintes é sequela crônica da acidose ruminal subaguda?",opts:["Cetose primária","Laminite, abscessos hepáticos e ruminite crônica","Hipocalcemia","Hipomagnesemia"],a:1,fb:"Sequelas da acidose subaguda crônica: laminite, síndrome do leite com baixa gordura, abscessos hepáticos, ruminite crônica (paraqueratose), poliencefalomalácia."},
+{q:"Os sinais clínicos da acidose ruminal aguda surgem em:",opts:["Imediatamente após ingestão","12-36 horas após ingestão do alimento fermentável","Apenas após 72 horas","Após 5-7 dias"],a:1,fb:"12-36 horas após ingestão. Anorexia, letargia, depressão, tremores, ataxia, desidratação 8-12%, taquicardia, bruxismo, diarreia ácida."},
+{q:"O tratamento da acidose láctica aguda grave inclui:",opts:["Apenas restrição alimentar e observação","Lavagem ruminal, bicarbonato IV, fluidoterapia, e ruminotomia em casos graves","Antibiótico sistêmico e anti-inflamatório","Transfaunação exclusiva"],a:1,fb:"ALR grave: lavagem ruminal + bicarbonato IV + fluidoterapia + catárticos + ruminotomia em casos graves + transfaunação na recuperação."},
+{q:"O deslocamento de abomaso acomete principalmente:",opts:["Bovinos de corte em crescimento","Vacas leiteiras de alta produção no pós-parto inicial (até 6 semanas)","Bezerros em aleitamento","Touros adultos em confinamento"],a:1,fb:"Principalmente vacas leiteiras de alta produção no pós-parto inicial (até 6 semanas)."},
+{q:"A fisiopatologia do deslocamento de abomaso envolve:",opts:["Obstrução mecânica do piloro por bezoar","Muito concentrado e pouca fibra levando à redução da motilidade abomasal e acúmulo de gás","Infecção por Clostridium perfringens tipo D","Torção do mesentério com isquemia"],a:1,fb:"Muito concentrado + pouca fibra → ↓ruminação → ↓salivação → ↑velocidade de trânsito → ↓motilidade abomasal → acúmulo de gás → deslocamento."},
+{q:"O sinal diagnóstico característico do deslocamento de abomaso é:",opts:["Diarreia profusa com odor ácido","Som metálico (ping) à auscultação com percussão entre a 9ª e 13ª costelas","Distensão do flanco direito com timpanismo de gás","Balotamento positivo no flanco esquerdo"],a:1,fb:"Ping metálico entre a 9ª e 13ª costelas = patognomônico. DAE = flanco esquerdo. DAD = flanco direito."},
+{q:"Qual a principal diferença clínica entre DAE e DAD?",opts:["O DAE é mais grave e fatal","O DAD é mais grave, com distensão abdominal direita evidente e risco de vólvulo","São clinicamente idênticos","O DAE causa ping no flanco direito"],a:1,fb:"DAD é mais grave que DAE: distensão abdominal direita + desidratação severa + risco de vólvulo → isquemia, necrose e peritonite."},
+{q:"O tratamento definitivo do DAE é:",opts:["Clínico com procinéticos e eletrólitos","Cirúrgico (pexia abomasal por laparotomia ou laparoscopia)","Rumenotomia para acesso manual ao abomaso","Apenas restrição alimentar e exercício forçado"],a:1,fb:"DAE: tratamento cirúrgico (pexia abomasal) por laparotomia ou laparoscopia."},
+{q:"Doenças metabólicas fortemente associadas ao deslocamento de abomaso são:",opts:["Hipercalcemia e hipermagnesemia","Cetose e hipocalcemia","Acidose metabólica e alcalose respiratória","Hiperglicemia e hipopotassemia"],a:1,fb:"Cetose e hipocalcemia estão fortemente associadas ao deslocamento de abomaso. Ambas reduzem a motilidade gastrointestinal."},
+{q:"O timpanismo espumoso em ruminantes é tratado com:",opts:["Trocarização ruminal de emergência","Simeticona (dimetilpolisiloxano), óleo vegetal ou detergente via sonda ruminal","Antibiótico sistêmico","Bicarbonato IV"],a:1,fb:"Timpanismo espumoso: simeticona, óleos vegetais ou detergentes via sonda ruminal para romper a espuma."},
+
+{q:"Entre os fatores predisponentes ao deslocamento de abomaso, a predisposição genética está associada a:",opts:["Animais de pequena estatura e baixo peso","Animais com grande profundidade corporal, sugerindo componente hereditário","Pelagem clara exclusivamente","Ausência de chifres"],a:1,fb:"Predisposição genética: animais com grande profundidade corporal apresentam maior risco — sugere componente hereditário no deslocamento de abomaso."},
+{q:"O período pós-parto predispõe ao deslocamento de abomaso porque:",opts:["Aumenta a produção de leite imediatamente","Causa hipertrofia da musculatura abomasal","O esvaziamento uterino cria espaço na cavidade abdominal para a movimentação do abomaso","Reduz a temperatura corporal"],a:2,fb:"Período pós-parto: alterações anatômicas após o esvaziamento uterino criam espaço na cavidade abdominal, favorecendo a movimentação/deslocamento do abomaso."},
+{q:"Quais doenças concomitantes são fatores predisponentes ao deslocamento de abomaso por reduzirem sua motilidade?",opts:["Apenas mastite","Metrite, mastite e hipocalcemia","Apenas pneumonia","Apenas diarreia neonatal"],a:1,fb:"Doenças concomitantes: metrite, mastite ou hipocalcemia reduzem a motilidade abomasal, predispondo ao deslocamento."},
+{q:"A Técnica do Rolamento para correção do deslocamento de abomaso consiste em:",opts:["Laparotomia com fixação direta do abomaso","Reposicionamento não cirúrgico por rotação do animal (decúbito lateral direito → dorsal → esquerdo)","Punção abomasal guiada por ultrassom","Administração exclusiva de procinéticos sem manipulação física"],a:1,fb:"Técnica do Rolamento: procedimento NÃO cirúrgico. Animal em decúbito lateral direito → rotação para decúbito dorsal → depois esquerdo, permitindo retorno do abomaso à posição normal por gravidade."},
+{q:"A taxa de recidiva da Técnica do Rolamento associada a procinéticos é de aproximadamente:",opts:["10%","30%","50%","70%"],a:3,fb:"Alta taxa de recidiva (cerca de 70%), tornando a técnica do rolamento adequada apenas para casos selecionados ou emergenciais."},
+{q:"O procinético utilizado para estimular a motilidade gastrointestinal após reposicionamento do abomaso é:",opts:["Atropina","Metoclopramida","Flunixin meglumine","Ocitocina"],a:1,fb:"Metoclopramida: estimula a motilidade gastrointestinal (esvaziamento abomasal) e ajuda a prevenir novo deslocamento."},
+{q:"A Omentopexia pelo Método de Utrecht é realizada via:",opts:["Flanco direito exclusivamente","Flanco esquerdo, fixando o omento maior à parede abdominal","Laparotomia mediana ventral","Acesso paralombar bilateral"],a:1,fb:"Omentopexia (Método de Utrecht): acesso pelo flanco ESQUERDO, fixação do omento maior à parede abdominal."},
+{q:"A técnica do Toggle-Pin para deslocamento de abomaso consiste em:",opts:["Sutura direta do abomaso à parede abdominal por laparotomia","Inserção de um pino metálico na região ventral após reposicionamento por rolamento, sendo abordagem minimamente invasiva","Ressecção parcial do abomaso","Drenagem percutânea de gás abomasal apenas"],a:1,fb:"Toggle-pin: inserção de pino metálico (toggle pin) na região ventral para estabilizar o abomaso em posição correta, após reposicionamento — abordagem cirúrgica minimamente invasiva."},
+{q:"A prevenção do deslocamento de abomaso inclui todas as medidas EXCETO:",opts:["Manejo nutricional com fibra efetiva suficiente","Transição alimentar gradual do pré ao pós-parto","Restrição total de movimentação no período pós-parto","Controle de hipocalcemia e metrite"],a:2,fb:"Prevenção: manejo nutricional adequado, transição alimentar gradual, prevenção de doenças concomitantes (hipocalcemia, metrite) e ESTÍMULO à movimentação no pós-parto — não restrição."},
+{q:"O Deslocamento de Abomaso à Direita (DAD) com torção (vólvulo) pode evoluir para:",opts:["Resolução espontânea em 24h sem intervenção","Isquemia, necrose e peritonite, com choque hipovolêmico","Apenas queda discreta na produção leiteira","Cura espontânea com dieta zero"],a:1,fb:"DAD com vólvulo: quadro grave, com desidratação acentuada, choque hipovolêmico e deterioração rápida. Complicações: isquemia, necrose e peritonite."}],
+flashcards:[
+{q:"O que é indigestão simples?",a:"Alteração quantitativa e qualitativa do conteúdo ruminal por <strong>mudança brusca de dieta</strong> ou alimento indigesto. Sem invasão bacteriana significativa.",warn:false},
+{q:"Tratamento da indigestão simples:",a:"Correção da dieta + <strong>Propionato de sódio 90g/dia por 3 dias</strong> + <strong>Transfaunação</strong> (1-5L de líquido ruminal) + Melaço + Levedura",warn:false},
+{q:"O que é compactação ruminal?",a:"Acúmulo de material fibroso indigestível (lignificado) no rúmen → <strong>massa compacta e firme</strong>. Forragens de baixa qualidade + escassez hídrica.",warn:false},
+{q:"Classificação da acidose ruminal:",a:"<strong>ALR</strong>: pH <5,0 — aguda grave | <strong>ARAGCC</strong>: pH 5,0-5,5 — subaguda | <strong>Crônica latente</strong>: episódios repetidos de subaguda",warn:false},
+{q:"Causas da acidose ruminal:",a:"Acesso súbito a carboidratos | Excesso de concentrado | Pouca fibra efetiva | Mudança brusca de alimentação",warn:false},
+{q:"Sinais clínicos da acidose aguda (12-36h):",a:"Anorexia + letargia | Depressão, tremores, ataxia | <strong>Desidratação 8-12%</strong> | Taquicardia | Bruxismo | Diarreia ácida com grãos não digeridos | pH ruminal <5,2",warn:false},
+{q:"Sequelas da acidose subaguda crônica:",a:"<strong>Laminite</strong> | Síndrome do leite com baixa gordura | <strong>Abscessos hepáticos</strong> | Ruminite crônica (paraqueratose) | Poliencefalomalácia",warn:false},
+{q:"Tratamento da ALR grave:",a:"<strong>Lavagem ruminal</strong> + Bicarbonato IV + Fluidoterapia + Catárticos + <strong>Ruminotomia</strong> em casos graves + Transfaunação na recuperação",warn:false},
+{q:"Diferença ALR vs ARAGCC:",a:"<strong>ALR</strong>: pH <5,0, aguda, sistêmica, pode matar. <strong>ARAGCC</strong>: pH 5,0-5,5, subaguda/crônica, impacta produção.",warn:true},
+{q:"Deslocamento de abomaso — quem acomete?",a:"Principalmente <strong>vacas leiteiras de alta produção no pós-parto inicial</strong> (até 6 semanas).",warn:false},
+{q:"Fisiopatologia do deslocamento de abomaso:",a:"Muito concentrado + pouca fibra → ↓ruminação → ↓salivação → ↓motilidade abomasal → <strong>produção de gás → deslocamento</strong>",warn:false},
+{q:"Doenças associadas ao deslocamento de abomaso:",a:"<strong>Cetose</strong> e <strong>hipocalcemia</strong> — ambas reduzem a motilidade gastrointestinal.",warn:false},
+{q:"Sinal patognomônico do deslocamento de abomaso:",a:"<strong>Ping metálico</strong> entre a <strong>9ª e 13ª costelas</strong>. DAE = flanco esquerdo. DAD = flanco direito.",warn:false},
+{q:"DAE vs DAD:",a:"<strong>DAE</strong>: flanco esquerdo, menos grave, queda na produção + ping. <strong>DAD</strong>: flanco direito, mais grave, desidratação severa, risco de vólvulo → peritonite.",warn:false},
+{q:"Tratamento do DAE:",a:"<strong>Cirúrgico</strong> (pexia abomasal) por laparotomia ou laparoscopia.",warn:true},
+{q:"Timpanismo espumoso — tratamento:",a:"<strong>Simeticona</strong> ou óleos vegetais ou detergentes via sonda ruminal para romper a espuma.",warn:false},
+{q:"Transfaunação — o que é e quando usar?",a:"Transferência de <strong>1-5L de líquido ruminal</strong> de animal saudável. Indicação: indigestão simples, pós-acidose, recuperação de ruminotomia.",warn:false},
+{q:"ENADE 2016 — deslocamento de abomaso:",a:"Corretas: I (atonia abomasal como pré-requisito) + II (cetose/hipocalcemia associadas) + III (ping DAE no flanco esquerdo). <strong>Gabarito: D (I, II e III)</strong>.",warn:true},
+{q:"Dilatação e torção de ceco em bovinos:",a:"Ping no <strong>flanco direito caudal</strong>. Tratamento: <strong>cirúrgico</strong>.",warn:false},
+{q:"pH ruminal na acidose aguda:",a:"pH <strong>abaixo de 5,2</strong>. Osmolaridade ruminal aumentada. Ruminite presente.",warn:false},
+{q:"Fatores predisponentes ao deslocamento de abomaso:",a:"<strong>Nutricionais</strong> (baixa fibra/alto concentrado) | <strong>Pós-parto</strong> (espaço abdominal pelo esvaziamento uterino) | <strong>Doenças concomitantes</strong> (metrite, mastite, hipocalcemia) | <strong>Genética</strong> (grande profundidade corporal)",warn:false},
+{q:"Técnica do Rolamento:",a:"Procedimento <strong>NÃO cirúrgico</strong>. Decúbito lateral direito → dorsal → esquerdo, permitindo retorno do abomaso por gravidade.",warn:false},
+{q:"⚠️ Taxa de recidiva da Técnica do Rolamento:",a:"<strong>~70%</strong> — adequada apenas para casos selecionados ou emergenciais.",warn:true},
+{q:"Procinético usado após reposicionamento do abomaso:",a:"<strong>Metoclopramida</strong> — estimula motilidade GI e previne novo deslocamento.",warn:false},
+{q:"Técnicas cirúrgicas para deslocamento de abomaso:",a:"<strong>Omentopexia</strong> (Método de Utrecht, flanco esquerdo) | <strong>Abomasopexia</strong> | <strong>Toggle-pin</strong> (minimamente invasiva) | <strong>Laparoscopia</strong>",warn:false},
+{q:"Prevenção do deslocamento de abomaso:",a:"Manejo nutricional (fibra efetiva) | Transição alimentar gradual | Controle de hipocalcemia/metrite | <strong>Estímulo à movimentação</strong> pós-parto",warn:false},
+{q:"⚠️ Complicações do DAD com vólvulo:",a:"<strong>Isquemia, necrose e peritonite</strong> + choque hipovolêmico — quadro grave e de rápida deterioração.",warn:true}
+]
+},
+neonatologia:{
+questions:[
+{q:"O colostro deve ser ingerido pelo potro em até:",opts:["6 horas de vida","12 horas de vida","24 horas de vida","48 horas de vida"],a:1,fb:"O potro deve ingerir o colostro em até 12 horas. A absorção máxima ocorre nas primeiras 8 horas. A capacidade de absorção vai reduzindo progressivamente."},
+{q:"A concentração ideal de IgG no soro do potro após ingestão do colostro é:",opts:["200-400 mg/dL","400-600 mg/dL","600-800 mg/dL","Acima de 1000 mg/dL"],a:2,fb:"600-800 mg/dL é a concentração ideal de IgG no soro do potro para garantir proteção imunológica adequada."},
+{q:"O teste rápido que indica IgG >8 g/L quando coagula em menos de 10 minutos é:",opts:["Teste de turbidez por sulfato de zinco","ELISA (snap)","Coagulação por glutaraldeído","Refratometria"],a:2,fb:"Coagulação por glutaraldeído: se coagular em menos de 10 minutos = IgG > 8 g/L = absorção adequada."},
+{q:"A FTIP (Falha na Transferência de Imunidade Passiva) é:",opts:["Uma causa rara de morte neonatal","Uma das principais causas de morte neonatal em equinos","Exclusivamente causada por deficiência genética do potro","Comum apenas em raças miniatura"],a:1,fb:"A FTIP é uma das principais causas de morte neonatal equina. Causas: baixa produção ou qualidade do colostro, pouca ingestão ou baixa absorção do colostro."},
+{q:"As consequências da FTIP incluem todos EXCETO:",opts:["Sepse neonatal","Artrite séptica","Laminite endocrinopática","Pneumonia"],a:2,fb:"Consequências da FTIP: sepse neonatal, artrite séptica, diarreia e pneumonia. Laminite endocrinopática está ligada à SME/PPID, não à FTIP."},
+{q:"O tratamento da FTIP consiste em:",opts:["Antibiótico de amplo espectro por 10 dias","Transfusão de plasma hiperimune ou administração oral de colostro","Corticoterapia sistêmica","Isolamento do potro da égua"],a:1,fb:"FTIP: transfusão de plasma hiperimune (1L eleva 200 mg/dL de IgG) ou administração oral de colostro. Nunca se atinge o valor total necessário, mas o ganho é suficiente."},
+{q:"O colostro de boa qualidade apresenta:",opts:["Coloração branca e baixa viscosidade","Coloração amarelada e alta viscosidade","Coloração rosada e viscosidade intermediária","Coloração transparente e alta viscosidade"],a:1,fb:"Colostro de boa qualidade: coloração amarelada e alta viscosidade. Colostrômetro >1.060 = >70 g/L de IgG."},
+{q:"A principal causa de óbito neonatal em equinos é:",opts:["Isoeritrólise neonatal","Síndrome do mau ajustamento neonatal","Sepse neonatal","Deformidades flexurais"],a:2,fb:"Sepse neonatal = principal causa de óbito neonatal. Infecção generalizada de vários órgãos, associada à FTIP."},
+{q:"As bactérias mais comuns na sepse neonatal equina são:",opts:["Staphylococcus aureus e Streptococcus equi","E. coli e Klebsiella","Clostridium perfringens e Salmonella","Pasteurella multocida e Bordetella bronchiseptica"],a:1,fb:"E. coli e Klebsiella são as principais. Deve-se entrar com ATB de amplo espectro enquanto aguarda hemocultura (coletada no pico febril)."},
+{q:"A síndrome do mau ajustamento neonatal é causada por:",opts:["Incompatibilidade sanguínea entre égua e potro","Falta de oxigenação celular afetando o feto no terço final da gestação ou o potro nos primeiros 30 dias","Infecção bacteriana por via umbilical","Falha na absorção intestinal de IgG"],a:1,fb:"Síndrome do mau ajustamento neonatal = falta de oxigenação celular (asfixia). Sintomatologia neurológica e respiratória: edema cerebral, cabeça aumentada, comportamento retardado."},
+{q:"A isoeritrólise neonatal é desencadeada por:",opts:["Incompatibilidade viral entre égua e potro","Infecção bacteriana transplacentária","Ingestão do colostro contendo anticorpos maternos contra hemácias do potro","Deficiência de vitamina K no potro"],a:2,fb:"Isoeritrólise neonatal: incompatibilidade do grupo sanguíneo da égua com o do potro (principalmente Aa e Qa). A égua sensibilizada produz anticorpos que, via colostro, destroem as hemácias do potro."},
+{q:"Os sinais clínicos clássicos da isoeritrólise neonatal são:",opts:["Febre, diarreia e prostração","Anemia, mucosas ictéricas (amareladas) e urina avermelhada","Convulsões, opistótono e cegueira","Edema periarticular, claudicação e febre"],a:1,fb:"Isoeritrólise neonatal: anemia + mucosas ictéricas + urina avermelhada (hemoglobinúria). Pode ser muito grave."},
+{q:"A prevenção da isoeritrólise neonatal inclui:",opts:["Vacinação da égua antes do parto","Não permitir a mamada se houver histórico de isoeritrólise naquele cruzamento","Administração de corticoide ao potro ao nascer","Suplementação de vitamina B12 na égua gestante"],a:1,fb:"Prevenção: teste de compatibilidade (colostro + sangue umbilical em placa de luz — grumos = incompatível). Se há histórico positivo, não permite a mamada."},
+{q:"A onfaloflebite é definida como:",opts:["Inflamação do cordão umbilical externo apenas","Inflamação/infecção das estruturas umbilicais podendo resultar em bacteremia e septicemia","Ruptura da artéria umbilical com hemoperitônio","Hérnia umbilical por fechamento incompleto"],a:1,fb:"Onfaloflebite: cordão umbilical enegrecido, edemaciado e com secreção purulenta. Pode resultar em bacteremia, septicemia e morte."},
+{q:"A cura do umbigo no potro neonato deve ser feita:",opts:["Uma vez ao dia por 3 dias","Imediatamente após ruptura do cordão, 3x nas primeiras 24h com solução antisséptica","Apenas se houver sinal de infecção","Com suturas para fechamento rápido"],a:1,fb:"Cura do umbigo: IMEDIATAMENTE após a ruptura, 3x nas primeiras 24h. Usar clorexidine 0,5% ou iodo 5%."},
+{q:"A poliartrite e síndrome de osteomielite neonatal:",opts:["Geralmente acomete apenas uma articulação","Envolve a membrana sinovial ou osso periarticular, partindo de um sítio primário de sepse","É causada exclusivamente por Streptococcus equi","Não tem relação com a falha na imunidade passiva"],a:1,fb:"Poliartrite/osteomielite: processos infecciosos via hematogênica ou umbilical, partindo de sítios primários (onfaloflebite, pneumonia, diarreia bacteriana). Relação com FTIP."},
+{q:"O potro neonato normal mama quantas vezes por hora?",opts:["1-2 vezes","3-4 vezes","5-7 vezes","8-10 vezes"],a:2,fb:"Potros mamam por 2 minutos, 5-7 vezes por hora. Taxa de crescimento no primeiro mês: 1,5-1,7 kg/dia."},
+{q:"O potro nascido sujo de mecônio indica:",opts:["Desenvolvimento normal","Sofrimento fetal intrauterino","Deficiência de vitaminas lipossolúveis","Infecção bacteriana congênita"],a:1,fb:"Potro nascido sujo de mecônio = sofrimento fetal. O mecônio só é expelido quando o animal entra em sofrimento fetal."},
+{q:"O enema profilático no potro neonato é aplicado com:",opts:["Óleo mineral nas primeiras 12h","Fosfato de sódio nas primeiras horas de vida","Glicerina a 10% nas primeiras 24h","Sulfato de magnésio via sonda nasogástrica"],a:1,fb:"Enema profilático: fosfato de sódio nas primeiras horas de vida (antes ou depois da primeira mamada), para profilaxia da retenção do mecônio."},
+{q:"O cortisol materno por estresse no parto afeta o potro porque:",opts:["Aumenta a produção de IgG na égua","Acelera o fechamento da barreira intestinal do potro para absorção de imunoglobulinas","Reduz a produção de colostro","Aumenta a viscosidade do colostro"],a:1,fb:"Estresse, distocia ou infecção → cortisol → fecha mais rápido a barreira intestinal do potro → absorção de IgG reduzida → maior risco de FTIP."},
+
+{q:"O Escore APGAR no potro neonato avalia a sanidade nos primeiros:",opts:["30 segundos de vida","3 minutos de vida","15 minutos de vida","1 hora de vida"],a:1,fb:"Escore APGAR: avaliação nos 3 primeiros minutos de vida. Gradua o estado de sanidade e o grau de asfixia do potro."},
+{q:"Os parâmetros avaliados no Escore APGAR do potro são:",opts:["Peso, temperatura, glicemia e hematócrito","Frequência cardíaca, frequência respiratória, tônus muscular e estímulo nasal","Apenas frequência cardíaca e respiratória","Coloração de mucosa e tempo de preenchimento capilar"],a:1,fb:"Escore APGAR avalia: FC, FR, tônus muscular e estímulo nasal, com somatório de pontos conforme o que se encontra em cada parâmetro."},
+{q:"Na graduação do Escore APGAR, um potro com escore 7-8 é classificado como:",opts:["Gravemente deprimido","Depressão moderada","Saudável","Em óbito iminente"],a:2,fb:"Escore APGAR: Saudável (7-8) | Depressão moderada (4-6) | Gravemente deprimido (1-4)."},
+{q:"De acordo com a escala de idade do potro, o período de 0 a 3 dias é classificado como:",opts:["Neonato","Recém-nato","Potro jovem","Período de transição"],a:1,fb:"Escala de idade: Recém-nato (0-3 dias) | Neonato (4-14 dias) | Potro jovem (15 dias até 6 meses). Até os 14-15 dias o animal completa a maturação inicial."},
+{q:"Na linha do tempo normal de desenvolvimento pós-parto do potro, ele deve tentar ficar em pé em até:",opts:["5 minutos","15 minutos","1 hora","2 horas"],a:1,fb:"Marcos: levantar a cabeça (5 min) → tentar ficar em pé (15 min) → conseguir levantar (1h) → mamar (2h) → expulsão da placenta (3h) → liberação do mecônio (4h)."},
+{q:"A expulsão da placenta na égua deve ocorrer em até quanto tempo após o parto, sendo crítico para prevenir laminite materna?",opts:["1 hora","3 horas","6 horas","12 horas"],a:1,fb:"Expulsão da placenta em até 3 horas — retenção placentária pode causar laminite na égua (via inflamatória)."},
+{q:"Um potro que não mamou corretamente apresentará, em relação ao mecônio:",opts:["Liberação antecipada do mecônio","Provavelmente não vai eliminar o mecônio no período adequado (4 horas)","Eliminação de mecônio em maior volume que o normal","Nenhuma alteração relacionada ao mecônio"],a:1,fb:"Normalmente o animal que não mamou não elimina o mecônio no período adequado (até 4h). Pode-se aplicar enema ou aguardar se o animal já mamou."},
+{q:"A gestação equina tem duração média de:",opts:["9 meses","11 meses","13 meses","15 meses"],a:1,fb:"Gestação equina: 11 meses. Placenta epiteliocorial difusa — funciona como barreira a anticorpos maternos, por isso os potros nascem com pouquíssima imunidade passiva transferida via placenta."},
+{q:"Por que os partos de equinos geralmente ocorrem durante a noite?",opts:["Por influência hormonal exclusivamente ligada à temperatura","Porque os equinos são presas na natureza, e isso confere proteção contra predadores","Por reflexo condicionado ao manejo humano","Não há razão biológica conhecida"],a:1,fb:"Os equinos são presas na natureza — partos noturnos e rápidos representam uma vantagem evolutiva de proteção do neonato e da égua contra predadores."},
+{q:"Os parâmetros normais de temperatura corporal do potro recém-nascido até 24h de vida são:",opts:["35-36°C","37-39°C","39-41°C","Acima de 41°C"],a:1,fb:"Temperatura do potro ao nascer até 24h: 37 a 39°C. No animal adulto: 37,5 a 38,5°C — ligeiramente diferente, refletindo a adaptação térmica neonatal."}],
+flashcards:[
+{q:"Colostro — janela de absorção:",a:"Ingestão em até <strong>12 horas</strong>. Absorção máxima nas primeiras <strong>8 horas</strong>. Capacidade de absorção reduz progressivamente.",warn:false},
+{q:"Colostro de boa qualidade:",a:"<strong>Coloração amarelada</strong> e <strong>alta viscosidade</strong>. Colostrômetro <strong>>1.060 = >70 g/L de IgG</strong>.",warn:false},
+{q:"Concentração ideal de IgG no soro do potro:",a:"<strong>600-800 mg/dL</strong>",warn:false},
+{q:"Testes rápidos para FTIP:",a:"<strong>Sulfato de zinco</strong> (turbidez) | <strong>ELISA (snap)</strong> | <strong>Glutaraldeído</strong> (<10 min = IgG >8 g/L)",warn:false},
+{q:"O que é FTIP?",a:"<strong>Falha na Transferência de Imunidade Passiva</strong> — uma das principais causas de morte neonatal. Causas: baixa produção/qualidade do colostro ou pouca ingestão/baixa absorção.",warn:false},
+{q:"Consequências da FTIP:",a:"<strong>Sepse neonatal</strong> | <strong>Artrite séptica</strong> | Diarreia | Pneumonia",warn:false},
+{q:"Tratamento da FTIP:",a:"<strong>Plasma hiperimune</strong> (1L eleva 200 mg/dL de IgG) ou colostro oral. O ganho é suficiente para manter o animal.",warn:false},
+{q:"Principal causa de óbito neonatal:",a:"<strong>Sepse neonatal</strong> — infecção generalizada, associada à FTIP.",warn:false},
+{q:"Sinais clínicos da sepse neonatal:",a:"Prostração | Febre | Diarreia | Desidratação | Apatia | Movimentação incoordenada | <strong>Morte repentina</strong>",warn:false},
+{q:"Bactérias mais comuns na sepse neonatal:",a:"<strong>E. coli</strong> e <strong>Klebsiella</strong>. ATB de amplo espectro + hemocultura no pico febril.",warn:false},
+{q:"Síndrome do mau ajustamento neonatal:",a:"<strong>Falta de oxigenação celular</strong>. Terço final da gestação ou primeiros 30 dias. Neurológico e respiratório: edema cerebral, cabeça aumentada, comportamento retardado.",warn:false},
+{q:"Tratamento da síndrome do mau ajustamento:",a:"<strong>Suporte sintomático</strong>: sonda nasogástrica para alimentação + cateter nasal para oxigênio.",warn:false},
+{q:"Isoeritrólise neonatal — mecanismo:",a:"Incompatibilidade do grupo sanguíneo (<strong>principalmente Aa e Qa</strong>). Anticorpos maternos, via colostro, destroem as hemácias do potro.",warn:false},
+{q:"Isoeritrólise neonatal — sinais clínicos:",a:"<strong>Anemia</strong> + <strong>Mucosas ictéricas</strong> + <strong>Urina avermelhada</strong> (hemoglobinúria).",warn:false},
+{q:"⚠️ Isoeritrólise — prevenção:",a:"Teste colostro + sangue umbilical em placa de luz (grumos = incompatível). Histórico positivo = <strong>não permitir a mamada</strong>.",warn:true},
+{q:"Onfaloflebite — definição e sinais:",a:"Infecção das estruturas umbilicais. Cordão <strong>enegrecido, edemaciado e com secreção purulenta</strong>. Pode levar à septicemia e morte.",warn:false},
+{q:"Cura do umbigo:",a:"<strong>Imediatamente</strong> após ruptura + <strong>3x nas primeiras 24h</strong>. Clorexidine 0,5% ou iodo 5%. Luva de procedimento limpa.",warn:false},
+{q:"Enema profilático no potro:",a:"<strong>Fosfato de sódio</strong> nas primeiras horas (antes ou após a primeira mamada). Profilaxia da retenção do mecônio.",warn:false},
+{q:"⚠️ Mecônio ao nascer indica:",a:"<strong>Sofrimento fetal intrauterino</strong>. Potro que não expeliu o mecônio provavelmente não mamou corretamente.",warn:true},
+{q:"Poliartrite e osteomielite neonatal:",a:"Via <strong>hematogênica ou umbilical</strong>, partindo de sítio primário de sepse. Relação com FTIP. Claudicação, febre alta, edema periarticular.",warn:false},
+{q:"Deformidades flexurais — raça Campolina:",a:"Potros nascem com <strong>hiperextensão</strong> que normaliza em ~<strong>10 dias</strong>.",warn:false},
+{q:"Taxa de mamada normal do potro:",a:"<strong>5-7 vezes por hora</strong>, 2 minutos cada. Crescimento: <strong>1,5-1,7 kg/dia</strong> no primeiro mês.",warn:false},
+{q:"⚠️ Cortisol materno e absorção de IgG:",a:"Estresse/distocia/infecção → cortisol → <strong>fecha mais rápido a barreira intestinal do potro</strong> → risco de FTIP.",warn:true},
+{q:"Avaliação da placenta após o parto:",a:"Peso <strong><11% do peso do potro</strong>. Verificar estrela cervical, áreas de fibrose, úlceras e modificações de cor. Placenta prévia = precisa ser rasgada.",warn:false},
+{q:"Potros permanecem agamaglobulinêmicos até:",a:"Metabolizarem o colostro. Absorção pelas criptas intestinais reduz durante as primeiras 24h.",warn:false},
+{q:"Escore APGAR — o que avalia e quando?",a:"Avaliado nos <strong>3 primeiros minutos</strong> de vida. Parâmetros: <strong>FC, FR, tônus muscular, estímulo nasal</strong>.",warn:false},
+{q:"Escore APGAR — graduação:",a:"<strong>Saudável: 7-8</strong> | Depressão moderada: 4-6 | <strong>Gravemente deprimido: 1-4</strong>",warn:false},
+{q:"Escala de idade do potro:",a:"<strong>Recém-nato: 0-3 dias</strong> | <strong>Neonato: 4-14 dias</strong> | <strong>Potro jovem: 15 dias-6 meses</strong>. Maturação inicial completa até 14-15 dias.",warn:false},
+{q:"Linha do tempo de marcos pós-parto do potro:",a:"Levanta cabeça: <strong>5 min</strong> | Tenta ficar em pé: <strong>15 min</strong> | Levanta: <strong>1h</strong> | Mama: <strong>2h</strong> | Placenta expelida: <strong>3h</strong> | Mecônio: <strong>4h</strong>",warn:false},
+{q:"⚠️ Expulsão da placenta — prazo crítico:",a:"Até <strong>3 horas</strong>. Retenção placentária pode causar <strong>laminite na égua</strong>.",warn:true},
+{q:"Gestação equina e tipo de placenta:",a:"Duração: <strong>11 meses</strong>. Placenta <strong>epiteliocorial difusa</strong> — barreira a anticorpos maternos (por isso potro nasce com pouca imunidade passada).",warn:false},
+{q:"Por que partos de equinos ocorrem à noite?",a:"Equinos são <strong>presas na natureza</strong> — parto noturno e rápido protege contra predadores.",warn:false},
+{q:"Temperatura normal do potro recém-nascido (até 24h):",a:"<strong>37 a 39°C</strong>. No adulto: 37,5-38,5°C.",warn:false}
+]
+},
+podologia:{
+questions:[
+{q:"A classificação atual das doenças de casco em bovinos divide-se em:",opts:["Agudas e crônicas","Doenças infecciosas e não infecciosas","Traumáticas e metabólicas exclusivamente","Primárias e secundárias"],a:1,fb:"Doenças Infecciosas (agentes que invadem pele/tecido córneo comprometido, relacionadas à higiene): Dermatite Digital, Flegmão Interdigital, Erosão de Talão. Doenças Não Infecciosas (distúrbios metabólicos ou traumas mecânicos): Laminite, Úlcera de Sola, Doença da Linha Branca, Hemorragia de Sola, Sola dupla, Fissuras."},
+{q:"Quais são as 3 doenças classificadas como INFECCIOSAS do casco bovino?",opts:["Laminite, Úlcera de Sola, Hemorragia de Sola","Dermatite Digital, Flegmão Interdigital, Erosão de Talão","Doença da Linha Branca, Sola Dupla, Fissuras","Pododermatite asséptica, Fissuras, Sola Dupla"],a:1,fb:"Doenças infecciosas: Dermatite Digital, Flegmão Interdigital e Erosão de Talão — causadas por agentes que invadem pele ou tecido córneo comprometido, geralmente relacionadas à higiene do ambiente."},
+{q:"A Dermatite Digital em bovinos é causada por:",opts:["Fusobacterium necrophorum","Bactérias do gênero Treponema","Dichelobacter nodosus isoladamente","Staphylococcus aureus"],a:1,fb:"Dermatite Digital: doença infecciosa, polimicrobiana e contagiosa da epiderme, causada por bactérias do gênero Treponema. Lesão clássica 'morango' ou 'verruga pilosa' — circular, erosiva e bem delimitada."},
+{q:"A lesão clássica da Dermatite Digital é descrita como:",opts:["Fissura profunda em V no bulbo do talão","Lesão 'morango' ou 'verruga pilosa' — circular, erosiva e bem delimitada","Abscesso fechado sob a parede do casco","Proliferação fibrosa não dolorosa"],a:1,fb:"Aparência clínica: lesão 'morango'/'verruga pilosa', circular, erosiva e bem delimitada. Localização: aspecto plantar da fenda interdigital dos membros posteriores."},
+{q:"Os fatores de risco para Dermatite Digital incluem:",opts:["Dieta rica em proteína e pouco exercício","Ambientes úmidos com alta contaminação por esterco e introdução de animais infectados no rebanho","Exclusivamente predisposição genética da raça","Excesso de cálcio na dieta"],a:1,fb:"Fatores de risco: ambientes úmidos e com alta contaminação por esterco (principal fator ambiental) + introdução de animais infectados no rebanho (doença contagiosa)."},
+{q:"O Flegmão Interdigital em bovinos é causado pela associação de:",opts:["Treponema spp e Staphylococcus aureus","Fusobacterium necrophorum e Bacteroides melaninogenicus","E. coli e Klebsiella","Clostridium perfringens e Salmonella"],a:1,fb:"Flegmão Interdigital: infecção necrosante aguda ou subaguda, causada por Fusobacterium necrophorum e Bacteroides melaninogenicus. Afeta pele e tecido mole do espaço interdigital."},
+{q:"O sinal clínico característico do Flegmão Interdigital é:",opts:["Claudicação leve e intermitente sem sinais sistêmicos","Início súbito com claudicação severa, inchaço simétrico e doloroso da coroa, forçando os dígitos a se separarem","Hiperplasia indolor do espaço interdigital","Sola dupla com hemorragia subjacente"],a:1,fb:"Flegmão Interdigital: início súbito, claudicação severa, inchaço simétrico e doloroso da coroa e quartela que força os dígitos a se separarem. Fissura interdigital com exsudato e odor fétido."},
+{q:"O Flegmão Interdigital necessariamente requer para sua instalação:",opts:["Deficiência nutricional crônica de zinco","Uma lesão prévia na pele interdigital (cortes, abrasões, pedras) como porta de entrada bacteriana","Predisposição genética específica","Contato direto com animal já curado da doença"],a:1,fb:"Porta de entrada: a infecção REQUER uma lesão na pele interdigital (cortes, abrasões, pedras) para permitir a entrada das bactérias."},
+{q:"O tratamento do Flegmão Interdigital consiste em:",opts:["Apenas casqueamento corretivo local","Terapia sistêmica com antibióticos e/ou infusão venosa regional de antibióticos","Excisão cirúrgica do tecido interdigital","Pedilúvio isolado com formalina"],a:1,fb:"Tratamento do Flegmão Interdigital: terapia sistêmica com antibióticos e/ou infusão venosa regional de antibióticos."},
+{q:"A Erosão de Talão é definida como:",opts:["Pododermatite necrótica crônica do corno do talão por exposição prolongada a esterco e umidade","Infecção aguda necrosante do espaço interdigital","Separação aguda entre sola e parede do casco","Lesão circular tipo verruga acima do talão"],a:0,fb:"Erosão de Talão: pododermatite necrótica crônica que afeta o corno do talão, causada pela exposição prolongada ao esterco e à umidade."},
+{q:"O impacto biomecânico da Erosão de Talão é:",opts:["Não tem nenhuma repercussão biomecânica relevante","Desestabiliza o pé, transferindo mais peso para a região posterior da sola, aumentando o risco de Úlcera de Sola","Aumenta a pressão apenas na pinça","Causa rotação da falange distal"],a:1,fb:"A erosão do talão desestabiliza o pé, transferindo mais peso para a região posterior da sola — isso aumenta o risco de desenvolvimento de Úlcera de Sola."},
+{q:"A Erosão de Talão geralmente causa claudicação?",opts:["Sim, é sempre uma causa direta e grave de claudicação","Geralmente NÃO causa claudicação por si só, mas é indicador crítico de má higiene ambiental","Causa claudicação apenas em touros","Causa claudicação exclusivamente em fêmeas pós-parto"],a:1,fb:"Geralmente não causa claudicação por si só, mas é um indicador crítico de má higiene ambiental — é precursor de lesões mais graves e dolorosas (como Úlcera de Sola)."},
+{q:"A Úlcera de Sola (Pododermatite circunscrita) tem como causa primária:",opts:["Infecção bacteriana primária do cório","Compressão e isquemia do cório pela falange distal","Trauma direto por objeto perfurante","Deficiência de biotina exclusivamente"],a:1,fb:"Causa primária: compressão e isquemia do cório pela falange distal. O afinamento do coxim digital (associado a baixo ECC pós-parto) e tempo excessivo em pé em superfícies duras são fatores cruciais."},
+{q:"A localização típica da Úlcera de Sola é:",opts:["Na pinça do casco, em todos os dígitos igualmente","Na sola, próximo à junção com o talão, mais próxima da parede axial (dígito lateral dos posteriores e medial dos anteriores)","Exclusivamente na muralha dorsal","No espaço interdigital"],a:1,fb:"Localização: sola, próximo à junção com o talão, mais próxima da parede axial — dígito LATERAL dos posteriores e dígito MEDIAL dos anteriores."},
+{q:"Qual sinal é considerado precursor (sinal de alerta) do desenvolvimento de Úlcera de Sola?",opts:["Sola dupla assintomática","Hemorragias de sola","Fissuras superficiais sem dor","Hiperplasia interdigital"],a:1,fb:"Hemorragias de sola são um sinal de alerta de que uma úlcera de sola pode estar se desenvolvendo."},
+{q:"A Doença da Linha Branca é definida como:",opts:["Infecção primária da pele interdigital por Treponema","Separação da junção entre a sola e a parede do casco (linha branca), porta de entrada para detritos e bactérias","Hiperplasia do tecido conjuntivo na linha branca","Mineralização da cartilagem alar"],a:1,fb:"Doença da Linha Branca: separação da junção sola-parede (linha branca) — fraqueza estrutural que serve de porta de entrada para detritos, pedras e bactérias, levando a abscesso sob a parede."},
+{q:"Os fatores de risco para Doença da Linha Branca incluem:",opts:["Apenas fatores genéticos","Fatores mecânicos (torção ao girar em concreto, pedras) e metabólicos (laminite que enfraquece a conexão lamelar)","Exclusivamente deficiência de cobre","Apenas fatores infecciosos primários"],a:1,fb:"Fatores de risco: mecânicos (forças de torção ao girar em concreto, pedras) e metabólicos (laminite que enfraquece a conexão lamelar)."},
+{q:"A incidência da Doença da Linha Branca, segundo Toussaint Raven (1985):",opts:["Diminui a cada lactação pela adaptação do casco","Dobra a cada lactação devido à deterioração da qualidade do casco com a idade","Permanece estável durante toda a vida produtiva","Só ocorre em animais de primeira lactação"],a:1,fb:"A incidência DOBRA a cada lactação devido à deterioração da qualidade do casco com o avanço da idade (Toussaint Raven, 1985)."},
+{q:"Quais são exemplos de doenças NÃO INFECCIOSAS do casco bovino, além de úlcera de sola e doença da linha branca?",opts:["Dermatite Digital e Flegmão Interdigital","Hemorragia de Sola, Sola dupla e Fissuras","Erosão de Talão exclusivamente","Foot rot e gabarro"],a:1,fb:"Não infecciosas: Pododermatite asséptica difusa (Laminite), Úlcera de Sola/Pinça, Doença da Linha Branca, Hemorragia de Sola, Sola dupla, Fissuras."},
+{q:"As principais localizações anatômicas de lesões no casco bovino incluem:",opts:["Apenas sola e talão","Linha branca, segmentos axial/abaxial da sola, ângulos axial/abaxial da sola, talão, sola, ápice do talão e sulco abaxial","Somente a muralha dorsal","Exclusivamente a região coronária"],a:1,fb:"Localizações importantes: linha branca, segmento axial da sola, ângulo axial da sola, talão, sola, ápice do talão, segmento abaxial da sola, ângulo abaxial da sola, sulco abaxial."},
+{q:"A relação entre dieta rica em concentrado e baixa em fibra com lesões podais ocorre via:",opts:["Deficiência direta de queratina","Liberação de endotoxinas que causam hipoperfusão do cório","Excesso de proteína bruta causando toxicidade hepática direta","Deficiência de vitamina A"],a:1,fb:"Dietas ricas em concentrado e baixas em fibra causam liberação de endotoxinas, que causam hipoperfusão do cório — fator predisponente para laminite e lesões podais subsequentes."},
+{q:"A síndrome do navicular em equinos acomete mais frequentemente:",opts:["Potros em fase de crescimento","Cavalos jovens de corrida","Cavalos velhos de hípica, por traumas crônicos","Éguas em lactação"],a:2,fb:"Síndrome do navicular: cavalos velhos, decorrente de traumas crônicos. Mais recorrente em cavalos de hípica. Não é comum em cavalo de corrida (vida atlética curta). Processo inflamatório/degenerativo do osso navicular, ligamentos e articulação navicular-3ªfalange."},
+{q:"A pododermatite vegetante (cancro/crapaud) em equinos caracteriza-se por:",opts:["Processo superficial autolimitante de fácil resolução","Processo dolorido e deformante que não atinge cura completa, com infecção profunda e prognóstico desfavorável","Lesão exclusivamente na muralha dorsal sem dor","Hiperplasia indolor do bulbo do talão"],a:1,fb:"Pododermatite vegetante (cancro/crapaud): processo dolorido, leva à deformação, não atinge cura completa. Causas: falha de manejo e contaminação. Prognóstico desfavorável (infecção profunda). Tratamento: toilette + antibióticos tópicos + adstringentes, podendo usar curativos com metronidazol."},
+{q:"A pododermatite exsudativa (ranilha podre) em equinos é tratada com:",opts:["Cirurgia de amputação do dígito","Higiene e medicação tópica (ácido pícrico, sulfato de cobre, alcatrão, formol)","Antibiótico sistêmico de largo espectro isoladamente","Ferrageamento corretivo imediato sem tratamento tópico"],a:1,fb:"Ranilha podre (pododermatite exsudativa): caráter destrutivo, aspecto podre e friável, afeta sola e ranilha. Tratamento: higiene + medicação tópica adstringente. Comum em cavalos de cocheira, ligada a manejo/higiene."},
+
+{q:"O 'efeito sanduíche' na biomecânica do casco bovino refere-se a:",opts:["Compressão do cório entre a falange distal e o solo, intensificada por coxim digital fino","Separação de duas camadas de queratina na sola","Acúmulo de duas lesões simultâneas no mesmo dígito","Sobreposição de doenças infecciosas e metabólicas"],a:0,fb:"Efeito sanduíche: o cório (tecido sensível) fica comprimido entre a falange distal (de cima) e o solo/superfície de apoio (de baixo) — quando o coxim digital é fino (baixo ECC pós-parto), essa compressão se intensifica, favorecendo úlcera de sola."},
+{q:"O 'efeito lixa' nas lesões podais de bovinos está relacionado a:",opts:["Desgaste do casco por abrasão constante em superfícies rígidas, especialmente quando o tecido córneo já está fragilizado","Aplicação de produtos abrasivos no casqueamento","Uso de ferraduras com superfície áspera","Mineralização excessiva da muralha"],a:0,fb:"Efeito lixa: desgaste por abrasão em superfícies rígidas (concreto), que junto com a umidade (efeito amolecedor) compromete ainda mais um casco já fragilizado — combinação que acelera lesões podais."},
+{q:"A relação entre nutrição e laminite em bovinos envolve:",opts:["Apenas deficiência de minerais traço","Dietas ricas em concentrado/baixas em fibra gerando endotoxinas que enfraquecem as estruturas suspensórias da falange distal","Excesso de forragem volumosa exclusivamente","Falta de água gerando desidratação do casco"],a:1,fb:"Nutrição x laminite: dieta rica em concentrado e baixa em fibra → liberação de endotoxinas → hipoperfusão do cório + enfraquecimento das estruturas suspensórias da falange distal ao redor do casco."},
+{q:"A utilização adequada do pedilúvio em bovinos requer atenção a:",opts:["Apenas a concentração do produto, independente da frequência","Concentração adequada, renovação da solução e frequência de uso, evitando contaminação acumulada","Uso exclusivo em animais já doentes","Aplicação única antes do abate"],a:1,fb:"Uso adequado do pedilúvio: requer concentração correta do produto (ex: sulfato de cobre 2-5%), renovação periódica da solução (evitar acúmulo de matéria orgânica que inativa o produto) e frequência regular."},
+{q:"A profilaxia das afecções podais em bovinos é considerada mais eficaz quando:",opts:["Aplicada apenas após o aparecimento de claudicação visível","Combina manejo ambiental, nutricional e casqueamento preventivo, antes do estabelecimento de lesões","Restrita ao uso isolado de antibiótico profilático","Baseada exclusivamente em seleção genética dos touros"],a:1,fb:"Profilaxia mais eficaz combina múltiplas frentes: manejo ambiental (higiene, piso), manejo nutricional (evitar acidose subclínica) e casqueamento preventivo — atuando antes da lesão se instalar, não depois."},
+{q:"A qualidade do tecido córneo em bovinos está relacionada a:",opts:["Exclusivamente fatores genéticos, sem influência ambiental","Genética, manejo e alimentação, em conjunto","Apenas idade do animal","Raça exclusivamente, sem outros fatores"],a:1,fb:"A qualidade do tecido córneo está relacionada com genética, manejo E alimentação — fatores que se conectam e predispõem a lesões podais quando desequilibrados."},
+{q:"O período de transição (pré e pós-parto) em vacas leiteiras é crítico para a saúde do casco porque:",opts:["O coxim digital tende a se espessar nesse período, protegendo o casco","Há tendência de afinamento do coxim digital associado a mudanças metabólicas e nutricionais abruptas","Não há nenhuma relação entre transição e saúde podal","O animal reduz a ingestão de água nesse período"],a:1,fb:"Período de transição x coxim digital: nesse momento há tendência ao afinamento do coxim digital, combinada com mudanças nutricionais abruptas (aumento de concentrado) — fator crucial predisponente a úlceras de sola."}],
+flashcards:[
+{q:"Classificação das doenças de casco em bovinos:",a:"<strong>Infecciosas</strong> (relacionadas à higiene): Dermatite Digital, Flegmão Interdigital, Erosão de Talão. <strong>Não infecciosas</strong> (metabólicas/mecânicas): Laminite, Úlcera de Sola, Doença da Linha Branca, Hemorragia de Sola, Sola dupla, Fissuras.",warn:false},
+{q:"Localizações anatômicas de lesões no casco bovino:",a:"Linha branca | Segmento axial/abaxial da sola | Ângulo axial/abaxial da sola | Talão | Sola | Ápice do talão | Sulco abaxial",warn:false},
+{q:"Dermatite Digital — agente e aparência:",a:"<strong>Treponema spp</strong> (polimicrobiana, contagiosa). Lesão <strong>'morango'/'verruga pilosa'</strong> — circular, erosiva, bem delimitada. Aspecto plantar da fenda interdigital dos posteriores.",warn:false},
+{q:"Dermatite Digital — fatores de risco:",a:"<strong>Ambientes úmidos</strong> com alta contaminação por esterco + <strong>introdução de animais infectados</strong> no rebanho.",warn:false},
+{q:"Flegmão Interdigital — agentes:",a:"<strong>Fusobacterium necrophorum + Bacteroides melaninogenicus</strong>. Infecção necrosante aguda/subaguda do espaço interdigital.",warn:false},
+{q:"Flegmão Interdigital — sinais clínicos:",a:"Início súbito, <strong>claudicação severa</strong>, inchaço simétrico doloroso da coroa/quartela forçando separação dos dígitos, fissura interdigital com exsudato fétido.",warn:false},
+{q:"⚠️ Flegmão Interdigital — porta de entrada obrigatória:",a:"Requer <strong>lesão prévia na pele interdigital</strong> (cortes, abrasões, pedras) para a bactéria entrar.",warn:true},
+{q:"Flegmão Interdigital — tratamento:",a:"Terapia sistêmica com antibióticos e/ou <strong>infusão venosa regional de antibióticos</strong>.",warn:false},
+{q:"Erosão de Talão — definição:",a:"<strong>Pododermatite necrótica crônica</strong> do corno do talão por exposição prolongada a esterco e umidade. Aparência: de pontos pretos a fissuras em V nos bulbos.",warn:false},
+{q:"⚠️ Impacto biomecânico da Erosão de Talão:",a:"Desestabiliza o pé → transfere peso para a <strong>região posterior da sola</strong> → aumenta risco de <strong>Úlcera de Sola</strong>. Geralmente NÃO causa claudicação por si só.",warn:true},
+{q:"Úlcera de Sola — causa primária:",a:"<strong>Compressão e isquemia do cório</strong> pela falange distal. Fatores cruciais: coxim digital fino (baixo ECC pós-parto) + tempo excessivo em pé em piso duro.",warn:false},
+{q:"Úlcera de Sola — localização típica:",a:"Sola, próximo à junção com o talão, mais próxima da <strong>parede axial</strong> — dígito <strong>lateral dos posteriores</strong> e <strong>medial dos anteriores</strong>.",warn:false},
+{q:"⚠️ Sinal precursor da Úlcera de Sola:",a:"<strong>Hemorragias de sola</strong> — sinal de alerta detectável no casqueamento preventivo.",warn:true},
+{q:"Doença da Linha Branca — mecanismo:",a:"Separação sola-parede (linha branca) → porta de entrada para detritos/pedras/bactérias → <strong>abscesso sob a parede</strong>. Pode drenar na coroa.",warn:false},
+{q:"Doença da Linha Branca — fatores de risco:",a:"<strong>Mecânicos</strong> (torção ao girar em concreto, pedras) e <strong>Metabólicos</strong> (laminite enfraquece a conexão lamelar).",warn:false},
+{q:"⚠️ Incidência da Doença da Linha Branca:",a:"<strong>Dobra a cada lactação</strong> pela deterioração da qualidade do casco com a idade (Toussaint Raven, 1985).",warn:true},
+{q:"Dieta e endotoxinas — relação com lesões podais:",a:"Dieta rica em concentrado/pobre em fibra → liberação de <strong>endotoxinas</strong> → <strong>hipoperfusão do cório</strong> → predispõe à laminite e lesões podais.",warn:false},
+{q:"Síndrome do Navicular (equinos):",a:"Cavalos <strong>velhos</strong>, traumas crônicos, mais em <strong>cavalos de hípica</strong>. Processo inflamatório/degenerativo do osso navicular + ligamentos + articulação com 3ª falange.",warn:false},
+{q:"Pododermatite vegetante (cancro/crapaud):",a:"Processo dolorido e <strong>deformante</strong>, sem cura completa. Causas: falha de manejo + contaminação. Prognóstico <strong>desfavorável</strong>. Tratamento: toilette + ATB tópico ± metronidazol.",warn:false},
+{q:"Pododermatite exsudativa (ranilha podre):",a:"Caráter destrutivo, aspecto podre/friável (sola e ranilha). Tratamento: higiene + tópico (<strong>ácido pícrico, sulfato de cobre, alcatrão, formol</strong>). Comum em cavalos de cocheira.",warn:false},
+{q:"Componente infeccioso nas pododermatites equinas:",a:"Tanto vegetante quanto exsudativa apresentam <strong>componente infeccioso importante</strong> (bactérias/fungos).",warn:false},
+{q:"Genética e conformação do casco — relevância:",a:"São <strong>fatores predisponentes</strong> às lesões podais, junto com manejo e qualidade nutricional — conexão direta entre fatores predisponentes e lesões.",warn:false},
+{q:"Efeito sanduíche — biomecânica da úlcera de sola:",a:"Cório <strong>comprimido</strong> entre a falange distal (cima) e o solo (baixo). Coxim digital fino (baixo ECC pós-parto) intensifica a compressão.",warn:false},
+{q:"Efeito lixa nas lesões podais:",a:"<strong>Desgaste por abrasão</strong> em superfícies rígidas (concreto), combinado com umidade — acelera lesões em casco já fragilizado.",warn:false},
+{q:"Nutrição x Laminite — mecanismo:",a:"Concentrado/baixa fibra → <strong>endotoxinas</strong> → hipoperfusão do cório + <strong>enfraquece estruturas suspensórias</strong> da falange distal.",warn:false},
+{q:"Uso adequado do pedilúvio:",a:"Atenção a <strong>concentração</strong> correta, <strong>renovação</strong> da solução (evitar acúmulo de matéria orgânica) e frequência regular.",warn:false},
+{q:"Profilaxia das afecções podais — estratégia mais eficaz:",a:"Combina <strong>manejo ambiental + nutricional + casqueamento preventivo</strong>, atuando ANTES da lesão se instalar.",warn:false},
+{q:"Qualidade do tecido córneo depende de:",a:"<strong>Genética + manejo + alimentação</strong> em conjunto — não isoladamente.",warn:false},
+{q:"⚠️ Período de transição e coxim digital:",a:"Tendência ao <strong>afinamento do coxim digital</strong> + mudanças nutricionais abruptas → fator crucial para úlcera de sola.",warn:true}
+]
+}
+};
+
+// ═══════════════════════════════
+// ENGINE
+// ═══════════════════════════════
+const ST={};
+const g=id=>document.getElementById(id);
+const sfl=a=>{const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;};
+
+function initTopic(t){
+  ST[t]={
+    qPool:[...DATA[t].questions],qCur:0,
+    qAns:new Array(DATA[t].questions.length).fill(null),
+    qChosen:new Array(DATA[t].questions.length).fill(null),
+    qShfl:[],
+    fPool:[...DATA[t].flashcards],fCur:0,
+    fAns:new Array(DATA[t].flashcards.length).fill(null),
+    fFlipped:false
+  };
+  buildShfl(t);
+  qRender(t);
+  fcRender(t);
+}
+
+function buildShfl(t){
+  const s=ST[t];
+  s.qShfl=s.qPool.map(Q=>sfl(Q.opts.map((_,i)=>i)));
+  s.qAns=new Array(s.qPool.length).fill(null);
+  s.qChosen=new Array(s.qPool.length).fill(null);
+  s.qCur=0;
+}
+
+// ── QUIZ ──
+function qRender(t){
+  const s=ST[t],Q=s.qPool[s.qCur],tot=s.qPool.length;
+  const ok=s.qAns.filter(x=>x===1).length,err=s.qAns.filter(x=>x===0).length,done=ok+err;
+  const pct=Math.round(done/tot*100);
+  g(t+'-qt').textContent=tot; g(t+'-qok').textContent=ok;
+  g(t+'-qerr').textContent=err; g(t+'-qrem').textContent=tot-done;
+  g(t+'-qpf').style.width=pct+'%';
+  g(t+'-qlbl').textContent=(s.qCur+1)+' / '+tot;
+  g(t+'-qpct').textContent=pct+'%';
+  g(t+'-qey').textContent='Questão '+(s.qCur+1);
+  g(t+'-qtxt').textContent=Q.q;
+  const ord=s.qShfl[s.qCur];
+  const el=g(t+'-qopts'); el.innerHTML='';
+  ord.forEach((oi,pos)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML='<span class="bdg">'+['A','B','C','D'][pos]+'</span><span>'+Q.opts[oi]+'</span>';
+    b.onclick=()=>qSel(t,pos);
+    if(s.qAns[s.qCur]!==null){
+      b.disabled=true;
+      const cp=ord.indexOf(Q.a);
+      if(pos===cp) b.classList.add('correct');
+      if(pos===s.qChosen[s.qCur] && pos!==cp) b.classList.add('wrong');
+    }
+    el.appendChild(b);
+  });
+  const fb=g(t+'-qfb');
+  if(s.qAns[s.qCur]!==null){
+    const isOk=s.qAns[s.qCur]===1;
+    fb.style.display='block';
+    fb.className='fb '+(isOk?'ok':'nok');
+    fb.innerHTML=(isOk?'✅ <strong>Correto!</strong> ':'❌ <strong>Incorreto.</strong> ')+Q.fb;
+  } else { fb.style.display='none'; }
+  g(t+'-qprev').disabled=s.qCur===0;
+  g(t+'-qnext').disabled=s.qAns[s.qCur]===null;
+  g(t+'-qnext').textContent=s.qCur===s.qPool.length-1?'Ver resultado →':'Próxima →';
+}
+
+function qSel(t,pos){
+  const s=ST[t];
+  if(s.qAns[s.qCur]!==null) return;
+  const Q=s.qPool[s.qCur], ord=s.qShfl[s.qCur], cp=ord.indexOf(Q.a);
+  const isOk=pos===cp;
+  s.qChosen[s.qCur]=pos;
+  s.qAns[s.qCur]=isOk?1:0;
+  document.querySelectorAll('#'+t+'-qopts .opt').forEach((b,bi)=>{
+    b.disabled=true;
+    if(bi===cp) b.classList.add('correct');
+    if(bi===pos && !isOk) b.classList.add('wrong');
+  });
+  const fb=g(t+'-qfb');
+  fb.style.display='block';
+  fb.className='fb '+(isOk?'ok':'nok');
+  fb.innerHTML=(isOk?'✅ <strong>Correto!</strong> ':'❌ <strong>Incorreto.</strong> ')+Q.fb;
+  g(t+'-qnext').disabled=false;
+  const ok2=s.qAns.filter(x=>x===1).length, err2=s.qAns.filter(x=>x===0).length;
+  g(t+'-qok').textContent=ok2; g(t+'-qerr').textContent=err2;
+  g(t+'-qrem').textContent=s.qPool.length-ok2-err2;
+  const p=Math.round((ok2+err2)/s.qPool.length*100);
+  g(t+'-qpf').style.width=p+'%'; g(t+'-qpct').textContent=p+'%';
+}
+
+function qNext(t){
+  const s=ST[t];
+  if(s.qCur<s.qPool.length-1){s.qCur++;qRender(t);g(t+'-qplay').scrollTop=0;}
+  else qScore(t);
+}
+function qPrev(t){const s=ST[t];if(s.qCur>0){s.qCur--;qRender(t);}}
+
+function qScore(t){
+  const s=ST[t], ok=s.qAns.filter(x=>x===1).length, tot=s.qPool.length, pct=Math.round(ok/tot*100);
+  g(t+'-qplay').style.display='none';
+  g(t+'-qscore').style.display='flex';
+  g(t+'-sn').textContent=ok; g(t+'-sd').textContent='/ '+tot;
+  const ti=['Continue estudando 🔥','Bom progresso 📚','Muito bem! 💪','Excelente! 🏆'];
+  const su=['Releia o material e tente de novo!','Revise com mais atenção.','Revise as erradas e vai arrasar!','Você está pronta para a prova!'];
+  const si=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  g(t+'-stitle').textContent=ti[si]; g(t+'-ssub').textContent=su[si];
+  g(t+'-srow').innerHTML='<span class="st ok">✅ '+ok+' corretas</span><span class="st nok">❌ '+(tot-ok)+' erradas</span><span class="st pct">'+pct+'%</span>';
+  const wi=s.qAns.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+  const ww=g(t+'-sww'); ww.style.display=wi.length?'':'none';
+  if(wi.length) g(t+'-swl').innerHTML=wi.map(i=>'<div class="wi"><div class="win2">Q'+(i+1)+'</div><div>'+s.qPool[i].q+'</div></div>').join('');
+}
+
+function qRestart(t,only){
+  const s=ST[t];
+  if(only){
+    const wi=s.qAns.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+    s.qPool=wi.map(i=>s.qPool[i]);
+  } else { s.qPool=[...DATA[t].questions]; }
+  buildShfl(t);
+  g(t+'-qplay').style.display='';
+  g(t+'-qscore').style.display='none';
+  qRender(t);
+}
+
+// ── FLASHCARDS ──
+function fcRender(t){
+  const s=ST[t], F=s.fPool[s.fCur], tot=s.fPool.length;
+  const ok=s.fAns.filter(x=>x===true).length, err=s.fAns.filter(x=>x===false).length, done=ok+err;
+  const pct=Math.round(done/tot*100);
+  g(t+'-ft').textContent=tot; g(t+'-fok').textContent=ok;
+  g(t+'-ferr').textContent=err; g(t+'-frem').textContent=tot-done;
+  g(t+'-fpf').style.width=pct+'%';
+  g(t+'-flbl').textContent=(s.fCur+1)+' / '+tot;
+  g(t+'-fpct').textContent=pct+'%';
+  const we=g(t+'-fwarn');
+  we.innerHTML=(F.warn?'<span class="wpill">⚠️ PEGADINHA</span>':'')+(F.topic?'<span class="tpill">'+F.topic+'</span>':'');
+  g(t+'-fq').textContent=F.q;
+  g(t+'-fa').innerHTML=F.a;
+  s.fFlipped=false;
+  g(t+'-fflip').classList.remove('flipped');
+  g(t+'-fknow').style.display='none';
+  g(t+'-fprev').disabled=s.fCur===0;
+}
+
+function fcFlip(t){
+  const s=ST[t];
+  s.fFlipped=!s.fFlipped;
+  g(t+'-fflip').classList.toggle('flipped',s.fFlipped);
+  if(s.fFlipped && s.fAns[s.fCur]===null) g(t+'-fknow').style.display='flex';
+}
+
+function fcAns(t,knew){
+  const s=ST[t];
+  if(knew!==null) s.fAns[s.fCur]=knew;
+  if(s.fCur<s.fPool.length-1){s.fCur++;fcRender(t);}
+  else fcScore(t);
+}
+function fcPrev(t){const s=ST[t];if(s.fCur>0){s.fCur--;fcRender(t);}}
+
+function fcShuffle(t){
+  const s=ST[t];
+  s.fPool=sfl(s.fPool);
+  s.fCur=0; s.fAns=new Array(s.fPool.length).fill(null); s.fFlipped=false;
+  fcRender(t);
+}
+
+function fcRestart(t,only){
+  const s=ST[t];
+  if(only){
+    const wi=s.fAns.map((v,i)=>v===false?i:-1).filter(i=>i>=0);
+    if(!wi.length) return;
+    s.fPool=wi.map(i=>s.fPool[i]);
+  } else {
+    s.fPool=(t==='geral')?geralFPool():[...DATA[t].flashcards];
+  }
+  s.fCur=0; s.fAns=new Array(s.fPool.length).fill(null); s.fFlipped=false;
+  g(t+'-fplay').style.display='';
+  g(t+'-fscore').style.display='none';
+  fcRender(t);
+}
+
+function fcScore(t){
+  const s=ST[t];
+  const ok=s.fAns.filter(x=>x===true).length, err=s.fAns.filter(x=>x===false).length;
+  const skip=s.fAns.filter(x=>x===null).length, ans=ok+err;
+  const pct=ans>0?Math.round(ok/ans*100):0;
+  g(t+'-fplay').style.display='none';
+  g(t+'-fscore').style.display='flex';
+  g(t+'-fsn').textContent=ok; g(t+'-fsd').textContent='/ '+ans;
+  const ti=['Continue estudando 🔥','Bom progresso 📚','Muito bem! 💪','Arrasando! 🏆'];
+  const su=['Releia o material!','Continue revisando!','Revise os que não sabia.','Domínio total!'];
+  const si=pct>=90?3:pct>=70?2:pct>=50?1:0;
+  g(t+'-fstitle').textContent=ti[si]; g(t+'-fssub').textContent=su[si];
+  g(t+'-fsrow').innerHTML='<span class="st ok">✅ '+ok+' sabia</span><span class="st nok">❌ '+err+' não sabia</span>'+(skip?'<span class="st pct">⏭ '+skip+'</span>':'')+'<span class="st pct">'+pct+'%</span>';
+  const wi=s.fAns.map((v,i)=>v===false?i:-1).filter(i=>i>=0);
+  const ww=g(t+'-fsww'); ww.style.display=wi.length?'':'none';
+  if(wi.length) g(t+'-fswl').innerHTML=wi.map(i=>'<div class="wi"><div class="win2">Card #'+(i+1)+'</div><div>'+s.fPool[i].q+'</div></div>').join('');
+}
+
+// ── REVISÃO GERAL ──
+const geralQPool=()=>sfl(TOPICS.flatMap(t=>DATA[t].questions.map(q=>({...q,_t:TLABELS[t]}))));
+const geralFPool=()=>sfl(TOPICS.flatMap(t=>DATA[t].flashcards.map(f=>({...f,topic:TLABELS[t]}))));
+
+function updateGeralCards(){
+  const tq=TOPICS.reduce((s,t)=>s+DATA[t].questions.length,0);
+  const tf=TOPICS.reduce((s,t)=>s+DATA[t].flashcards.length,0);
+  g('geral-rcards').innerHTML=TOPICS.map(t=>'<div class="rcard"><div class="rc-t">'+TLABELS[t]+'</div><div class="rc-s">'+DATA[t].questions.length+' questões · '+DATA[t].flashcards.length+' flashcards</div></div>').join('')+
+  '<div style="text-align:center;font-size:12px;color:var(--muted);padding:6px 0"><strong style="color:var(--dk)">'+tq+' questões</strong> + <strong style="color:var(--dk)">'+tf+' flashcards</strong> no total</div>';
+}
+
+function startGeral(mode){
+  if(!ST.geral) ST.geral={qPool:[],qCur:0,qAns:[],qChosen:[],qShfl:[],fPool:[],fCur:0,fAns:[],fFlipped:false};
+  document.querySelectorAll('#tv-geral .sv').forEach(v=>v.classList.remove('active'));
+  if(mode==='q'){
+    ST.geral.qPool=geralQPool();
+    buildShfl('geral');
+    g('geral-qplay').style.display='';
+    g('geral-qscore').style.display='none';
+    qRender('geral');
+    g('geral-quiz').classList.add('active');
+  } else {
+    ST.geral.fPool=geralFPool();
+    ST.geral.fCur=0;
+    ST.geral.fAns=new Array(ST.geral.fPool.length).fill(null);
+    ST.geral.fFlipped=false;
+    g('geral-fplay').style.display='';
+    g('geral-fscore').style.display='none';
+    fcRender('geral');
+    g('geral-fc').classList.add('active');
+  }
+}
+
+function geralRetry(mode){
+  const s=ST.geral;
+  if(mode==='q'){
+    const wi=s.qAns.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+    s.qPool=wi.map(i=>s.qPool[i]);
+    buildShfl('geral');
+    g('geral-qplay').style.display='';
+    g('geral-qscore').style.display='none';
+    qRender('geral');
+  } else {
+    const wi=s.fAns.map((v,i)=>v===false?i:-1).filter(i=>i>=0);
+    if(!wi.length) return;
+    s.fPool=wi.map(i=>s.fPool[i]);
+    s.fCur=0; s.fAns=new Array(s.fPool.length).fill(null); s.fFlipped=false;
+    g('geral-fplay').style.display='';
+    g('geral-fscore').style.display='none';
+    fcRender('geral');
+  }
+}
+
+function backHome(){
+  document.querySelectorAll('#tv-geral .sv').forEach(v=>v.classList.remove('active'));
+  g('geral-home').classList.add('active');
+}
+
+// ── NAVIGATION ──
+function switchTopic(t,btn){
+  document.querySelectorAll('.tv').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.ttab').forEach(b=>b.classList.remove('active'));
+  g('tv-'+t).classList.add('active');
+  btn.classList.add('active');
+  renderStabs(t);
+  g('sw').style.display=t==='geral'?'none':'';
+  if(t==='geral') updateGeralCards();
+}
+
+function renderStabs(t){
+  const cfg=SCFG[t]||[];
+  const c=g('stabs'); c.innerHTML='';
+  cfg.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='stab'+(i===0?' active':'');
+    b.textContent=s.l;
+    b.onclick=()=>switchStab(t,s.id,b);
+    c.appendChild(b);
+  });
+}
+
+function switchStab(t,sid,btn){
+  document.querySelectorAll('#tv-'+t+' .sv').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('#stabs .stab').forEach(b=>b.classList.remove('active'));
+  g(sid).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── INIT ──
+TOPICS.forEach(t=>initTopic(t));
+renderStabs('colica');
+updateGeralCards();
+</script>
+</body>
+</html>
